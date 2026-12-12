@@ -23,7 +23,7 @@
   --font-inter: var(--font-carlito), Calibri, sans-serif;
 }
 
-/* On sky-blue sections, accents switch to a light champagne and buttons turn white so both stay legible. */
+/* On sky-blue sections, accents switch to a light champagne, secondary text turns light and buttons turn white. */
 .on-sky {
   --color-accent: #FCE3A8;
   --color-accent-dark: #FFF1D2;
@@ -31,6 +31,7 @@
   --color-button: #FFFFFF;
   --color-button-hover: #E0F2FE;
   --color-button-text: #0369A1;
+  --color-muted-grey: rgba(247, 249, 252, 0.8);
 }
 
 @theme inline {
