@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
+import { Carlito } from "next/font/google";
 import "./globals.css";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+const carlito = Carlito({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-carlito",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Crest Line Finance and Tax Consultants LLC | Tax, Audit & Accounting UAE",
@@ -39,8 +48,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body className="min-h-full flex flex-col">
+    // Browser extensions (e.g. Urban VPN) inject attributes into <html>/<body> before React hydrates.
+    <html lang="en" className={carlito.variable} suppressHydrationWarning>
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <TopBar />
         <Navbar />
         <main className="flex-1">{children}</main>
