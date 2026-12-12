@@ -73,6 +73,13 @@ const clients: ClientEntry[] = [
   { name: "Promise Gold & Diamonds",   type: "image", src: "/logos/promise.png",   bg: "#ffffff", zoom: 0.7 },
   { name: "Freshway",                  type: "svg",   Logo: FreshwayLogo,          bg: "#0d1117" },
   { name: "KP Group International",    type: "svg",   Logo: KPGroupLogo,           bg: "#1c2333" },
+  { name: "Getfares",                  type: "image", src: "/logos/getfares.png",  bg: "#feeff7", zoom: 0.88 },
+  { name: "KIORA Gold & Diamonds",     type: "image", src: "/logos/kiora.png",     bg: "#fdfdfd", zoom: 0.88 },
+  { name: "Salco Woods LLC",           type: "image", src: "/logos/salco.png",     bg: "#494948", zoom: 0.9 },
+  { name: "ARCO Industrial L.L.C.",    type: "image", src: "/logos/arco.png",      bg: "#ededed", zoom: 0.88 },
+  { name: "PMO Global",                type: "image", src: "/logos/pmo.png",       bg: "#252524", zoom: 0.88 },
+  { name: "Seaport Technologies LLC",  type: "image", src: "/logos/seaport.png",   bg: "#fefefe", zoom: 0.9 },
+  { name: "Vizzoni Tires",             type: "image", src: "/logos/vizzoni.png",   bg: "#000000", zoom: 0.88 },
 ];
 
 export default function Clients() {
@@ -93,7 +100,7 @@ export default function Clients() {
         >
           <p
             className="font-cinzel text-xs tracking-widest uppercase mb-4"
-            style={{ color: "var(--color-muted-gold)" }}
+            style={{ color: "var(--color-accent)" }}
           >
             OUR CLIENTS
           </p>
@@ -105,7 +112,7 @@ export default function Clients() {
           </h2>
           <div
             className="w-16 h-0.5 mx-auto mt-6"
-            style={{ background: "var(--color-muted-gold)" }}
+            style={{ background: "var(--color-line)" }}
           />
         </motion.div>
 
@@ -121,7 +128,7 @@ export default function Clients() {
               className="group relative flex items-center justify-center overflow-hidden rounded-sm border transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
               style={{
                 background: client.bg,
-                borderColor: "rgba(197,168,128,0.25)",
+                borderColor: "color-mix(in srgb, var(--color-line) 25%, transparent)",
                 height: "90px",
               }}
               title={client.name}

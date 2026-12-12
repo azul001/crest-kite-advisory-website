@@ -3,27 +3,7 @@
 import { useState, useEffect } from "react";
 import { Menu, X, Phone } from "lucide-react";
 import { NAV_LINKS, COMPANY } from "@/lib/data";
-
-function KiteLogo({ dark }: { dark: boolean }) {
-  return (
-    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <polygon
-        points="18,2 32,18 18,30 4,18"
-        fill={dark ? "rgba(197,168,128,0.15)" : "var(--color-burgundy)"}
-        stroke="var(--color-muted-gold)"
-        strokeWidth="1"
-      />
-      <polygon
-        points="18,6 28,18 18,27 8,18"
-        fill="none"
-        stroke="var(--color-ivory)"
-        strokeWidth="0.5"
-        opacity="0.4"
-      />
-      <circle cx="18" cy="18" r="2" fill="var(--color-muted-gold)" />
-    </svg>
-  );
-}
+import Logo from "@/components/Logo";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -46,34 +26,21 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className="sticky top-0 z-50 w-full transition-all duration-400"
+        className={`${scrolled ? "" : "on-dark "}sticky top-0 z-50 w-full transition-all duration-400`}
         style={{
-          backgroundColor: scrolled ? "var(--color-ivory)" : "var(--color-burgundy)",
-          borderBottom: scrolled ? "1px solid rgba(197,168,128,0.4)" : "1px solid rgba(197,168,128,0.15)",
-          boxShadow: scrolled ? "0 2px 20px rgba(74,21,37,0.08)" : "none",
+          backgroundColor: scrolled ? "var(--color-ivory)" : "var(--color-primary)",
+          borderBottom: scrolled ? "1px solid color-mix(in srgb, var(--color-line) 40%, transparent)" : "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)",
+          boxShadow: scrolled ? "0 2px 20px rgba(8,47,73,0.08)" : "none",
         }}
       >
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
           {/* Logo */}
           <button
             onClick={() => handleNav("#home")}
-            className="flex items-center gap-3 shrink-0"
+            className="shrink-0"
+            aria-label="Crest Line Finance & Tax Consultants LLC — back to top"
           >
-            <KiteLogo dark={!scrolled} />
-            <div className="text-left">
-              <div
-                className="text-sm font-bold tracking-widest font-cinzel leading-none"
-                style={{ color: scrolled ? "var(--color-burgundy)" : "var(--color-muted-gold)" }}
-              >
-                CREST LINE
-              </div>
-              <div
-                className="text-[9px] tracking-wider font-cinzel leading-none mt-0.5"
-                style={{ color: scrolled ? "var(--color-muted-grey)" : "rgba(250,247,242,0.5)" }}
-              >
-                FINANCE AND TAX CONSULTANTS LLC
-              </div>
-            </div>
+            <Logo variant={scrolled ? "light" : "dark"} idPrefix="nav-logo" />
           </button>
 
           {/* Centre nav */}
@@ -84,7 +51,7 @@ export default function Navbar() {
                 onClick={() => handleNav(link.href)}
                 className="text-xs tracking-wide font-medium transition-colors hover:opacity-70 whitespace-nowrap"
                 style={{
-                  color: scrolled ? "var(--color-dark-slate)" : "rgba(250,247,242,0.85)",
+                  color: scrolled ? "var(--color-dark-slate)" : "rgba(247,249,252,0.85)",
                   fontFamily: "var(--font-inter)",
                 }}
               >
@@ -98,7 +65,7 @@ export default function Navbar() {
             <a
               href={`tel:${COMPANY.phone.replace(/\s/g, "")}`}
               className="flex items-center gap-1.5 text-xs"
-              style={{ color: scrolled ? "var(--color-muted-grey)" : "rgba(250,247,242,0.65)" }}
+              style={{ color: scrolled ? "var(--color-muted-grey)" : "rgba(247,249,252,0.65)" }}
             >
               <Phone size={12} />
               {COMPANY.phone}
@@ -106,8 +73,8 @@ export default function Navbar() {
             <span
               className="text-xs font-medium border px-2 py-1 rounded-sm cursor-pointer"
               style={{
-                borderColor: "var(--color-muted-gold)",
-                color: scrolled ? "var(--color-muted-grey)" : "rgba(250,247,242,0.75)",
+                borderColor: "var(--color-accent)",
+                color: scrolled ? "var(--color-muted-grey)" : "rgba(247,249,252,0.75)",
               }}
             >
               EN
@@ -116,18 +83,14 @@ export default function Navbar() {
               onClick={() => handleNav("#contact")}
               className="text-xs font-medium tracking-widest px-4 py-2 rounded-sm font-cinzel transition-colors"
               style={{
-                backgroundColor: scrolled ? "var(--color-burgundy)" : "var(--color-muted-gold)",
-                color: scrolled ? "var(--color-ivory)" : "var(--color-dark-slate)",
+                backgroundColor: "var(--color-button)",
+                color: "#FFFFFF",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = scrolled
-                  ? "var(--color-secondary-burgundy)"
-                  : "var(--color-dark-gold)";
+                e.currentTarget.style.backgroundColor = "var(--color-button-hover)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = scrolled
-                  ? "var(--color-burgundy)"
-                  : "var(--color-muted-gold)";
+                e.currentTarget.style.backgroundColor = "var(--color-button)";
               }}
             >
               BOOK CONSULTATION
@@ -139,7 +102,7 @@ export default function Navbar() {
             className="lg:hidden p-2"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
-            style={{ color: scrolled ? "var(--color-burgundy)" : "var(--color-ivory)" }}
+            style={{ color: scrolled ? "var(--color-sky-blue)" : "var(--color-ivory)" }}
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -169,7 +132,7 @@ export default function Navbar() {
             onClick={() => handleNav("#contact")}
             className="mt-4 text-sm font-medium tracking-widest px-6 py-3 rounded-sm font-cinzel"
             style={{
-              backgroundColor: "var(--color-burgundy)",
+              backgroundColor: "var(--color-button)",
               color: "var(--color-ivory)",
             }}
           >

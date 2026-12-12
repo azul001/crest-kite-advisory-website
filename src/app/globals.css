@@ -2,25 +2,35 @@
 @import "tailwindcss";
 
 :root {
-  --color-burgundy: #4A1525;
-  --color-deep-wine: #5C1D2E;
-  --color-secondary-burgundy: #722F37;
-  --color-ivory: #FAF7F2;
-  --color-cream: #F4EFEA;
+  --color-primary: #082F49;        /* Midnight Navy: header, footer, dark sections */
+  --color-primary-deep: #061F33;
+  --color-primary-light: #0C4A6E;
+  --color-ivory: #F5FAFF;
+  --color-cream: #E7F4FD;
   --color-white: #FFFFFF;
-  --color-muted-gold: #C5A880;
-  --color-dark-gold: #9E7D47;
-  --color-dark-slate: #1A1A1A;
-  --color-muted-grey: #77716D;
+  --color-accent: #0284C7;         /* Primary Blue: icons, highlights */
+  --color-accent-dark: #0369A1;
+  --color-line: #D4AF70;           /* Champagne Gold: premium accents, decorative lines */
+  --color-button: #0369A1;         /* Deep Blue: buttons */
+  --color-button-hover: #0284C7;
+  --color-dark-slate: #082F49;
+  --color-muted-grey: #4F6578;
+  --color-sky-blue: #0284C7;
+}
+
+/* On navy sections a blue accent has too little contrast, so labels and highlights turn gold there. */
+.on-dark {
+  --color-accent: #D4AF70;
+  --color-accent-dark: #E6C68E;
 }
 
 @theme inline {
-  --color-burgundy: var(--color-burgundy);
-  --color-deep-wine: var(--color-deep-wine);
+  --color-primary: var(--color-primary);
+  --color-primary-deep: var(--color-primary-deep);
   --color-ivory: var(--color-ivory);
   --color-cream: var(--color-cream);
-  --color-muted-gold: var(--color-muted-gold);
-  --color-dark-gold: var(--color-dark-gold);
+  --color-accent: var(--color-accent);
+  --color-accent-dark: var(--color-accent-dark);
   --color-dark-slate: var(--color-dark-slate);
   --color-muted-grey: var(--color-muted-grey);
 

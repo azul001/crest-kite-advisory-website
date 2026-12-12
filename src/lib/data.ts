@@ -105,14 +105,6 @@ export const ADVANTAGES = [
   },
 ];
 
-export const LOCATIONS = [
-  { city: "Dubai", country: "UAE", desk: "DIFC", num: "01" },
-  { city: "Abu Dhabi", country: "UAE", desk: "ADGM", num: "02" },
-  { city: "Riyadh", country: "Saudi Arabia", desk: "Kingdom Centre", num: "03" },
-  { city: "London", country: "United Kingdom", desk: "Mayfair", num: "04" },
-  { city: "Singapore", country: "Singapore", desk: "Marina Bay", num: "05" },
-];
-
 export const ADVISORY_SCOPES = [
   "Corporate Tax & Compliance",
   "VAT Advisory",

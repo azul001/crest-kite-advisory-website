@@ -53,9 +53,9 @@ export default function Advantage() {
 
       {/* Dark header band */}
       <div
-        className="w-full py-16"
+        className="on-dark w-full py-16"
         style={{
-          background: "linear-gradient(135deg, var(--color-burgundy) 0%, var(--color-secondary-burgundy) 60%, var(--color-deep-wine) 100%)",
+          background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 60%, var(--color-primary-deep) 100%)",
         }}
       >
         <div className="max-w-7xl mx-auto px-6">
@@ -67,18 +67,18 @@ export default function Advantage() {
               transition={{ duration: 0.6 }}
             >
               <p className="text-xs tracking-[0.3em] mb-4 font-cinzel"
-                style={{ color: "var(--color-muted-gold)" }}>
+                style={{ color: "var(--color-accent)" }}>
                 THE FIRM ADVANTAGE
               </p>
               <h2 className="font-playfair text-4xl md:text-5xl font-bold leading-tight"
                 style={{ color: "var(--color-ivory)" }}>
                 Why Discerning Enterprises{" "}
-                <span style={{ color: "var(--color-muted-gold)" }}>Choose Us</span>
+                <span style={{ color: "var(--color-accent)" }}>Choose Us</span>
               </h2>
             </motion.div>
             <motion.p
               className="text-base leading-relaxed"
-              style={{ color: "rgba(250,247,242,0.72)" }}
+              style={{ color: "rgba(247,249,252,0.72)" }}
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -101,23 +101,23 @@ export default function Advantage() {
               className="group relative p-7 rounded-sm flex flex-col gap-4 transition-all duration-300 hover:-translate-y-1"
               style={{
                 backgroundColor: "var(--color-white)",
-                border: "1px solid rgba(197,168,128,0.2)",
-                boxShadow: "0 1px 8px rgba(74,21,37,0.04)",
+                border: "1px solid color-mix(in srgb, var(--color-line) 20%, transparent)",
+                boxShadow: "0 1px 8px rgba(8,47,73,0.04)",
               }}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: i * 0.07 }}
-              whileHover={{ boxShadow: "0 12px 40px rgba(74,21,37,0.12)" }}
+              whileHover={{ boxShadow: "0 12px 40px rgba(8,47,73,0.12)" }}
             >
               {/* Top row */}
               <div className="flex items-start justify-between">
                 <span className="font-playfair text-5xl font-bold leading-none"
-                  style={{ color: "rgba(74,21,37,0.08)" }}>
+                  style={{ color: "rgba(2,132,199,0.08)" }}>
                   {adv.num}
                 </span>
                 <div className="w-6 h-0.5 mt-3 transition-all duration-300 group-hover:w-12"
-                  style={{ backgroundColor: "var(--color-muted-gold)" }} />
+                  style={{ backgroundColor: "var(--color-line)" }} />
               </div>
 
               <h3 className="font-playfair text-lg font-bold leading-snug"
@@ -131,9 +131,9 @@ export default function Advantage() {
               </p>
 
               {/* Bottom tag */}
-              <div className="pt-3 border-t" style={{ borderColor: "rgba(197,168,128,0.2)" }}>
+              <div className="pt-3 border-t" style={{ borderColor: "color-mix(in srgb, var(--color-line) 20%, transparent)" }}>
                 <span className="text-xs font-cinzel tracking-wider italic"
-                  style={{ color: "var(--color-burgundy)" }}>
+                  style={{ color: "var(--color-sky-blue)" }}>
                   {adv.detail}
                 </span>
               </div>
@@ -143,10 +143,10 @@ export default function Advantage() {
       </div>
 
       {/* Practice strip */}
-      <div
+      <div className="on-dark"
         style={{
-          backgroundColor: "var(--color-dark-slate)",
-          borderTop: "1px solid rgba(197,168,128,0.12)",
+          backgroundColor: "var(--color-primary-deep)",
+          borderTop: "1px solid color-mix(in srgb, var(--color-line) 12%, transparent)",
         }}
       >
         <motion.div
@@ -163,7 +163,7 @@ export default function Advantage() {
                 {item}
               </span>
               {i < PRACTICE_STRIP.length - 1 && (
-                <span style={{ color: "rgba(197,168,128,0.3)", fontSize: 8 }}>◆</span>
+                <span style={{ color: "color-mix(in srgb, var(--color-line) 30%, transparent)", fontSize: 8 }}>◆</span>
               )}
             </span>
           ))}

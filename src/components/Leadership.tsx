@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { COMPANY } from "@/lib/data";
@@ -24,34 +25,35 @@ export default function Leadership() {
             className="p-10 md:p-14 rounded-sm"
             style={{
               backgroundColor: "var(--color-white)",
-              border: "1px solid rgba(197,168,128,0.3)",
-              boxShadow: "0 4px 40px rgba(74,21,37,0.06)",
+              border: "1px solid color-mix(in srgb, var(--color-line) 30%, transparent)",
+              boxShadow: "0 4px 40px rgba(8,47,73,0.06)",
             }}
           >
             {/* Eyebrow */}
             <p
               className="text-xs tracking-[0.3em] mb-8 font-cinzel text-center"
-              style={{ color: "var(--color-muted-gold)" }}
+              style={{ color: "var(--color-accent)" }}
             >
               SENIOR LEADERSHIP PERSPECTIVE
             </p>
 
             <div className="flex flex-col md:flex-row gap-10 items-start">
-              {/* Avatar */}
-              <div className="flex flex-col items-center md:items-start gap-4 shrink-0">
+              {/* Portrait */}
+              <div className="flex flex-col items-center md:items-start gap-5 shrink-0 w-full md:w-56">
                 <div
-                  className="w-28 h-28 rounded-full flex items-center justify-center overflow-hidden"
+                  className="relative w-56 aspect-[4/5] overflow-hidden rounded-sm"
                   style={{
-                    background:
-                      "linear-gradient(135deg, var(--color-burgundy) 0%, var(--color-secondary-burgundy) 60%, var(--color-muted-gold) 100%)",
+                    border: "1px solid color-mix(in srgb, var(--color-line) 45%, transparent)",
+                    boxShadow: "0 14px 34px rgba(8,47,73,0.14)",
                   }}
                 >
-                  <span
-                    className="font-playfair text-3xl font-bold"
-                    style={{ color: "var(--color-ivory)" }}
-                  >
-                    AP
-                  </span>
+                  <Image
+                    src="/team/arun-podimannil.jpg"
+                    alt="Arun Podimannil, Founder & CEO of Crest Line Finance and Tax Consultants"
+                    fill
+                    sizes="224px"
+                    className="object-cover"
+                  />
                 </div>
                 <div className="text-center md:text-left">
                   <h3
@@ -62,7 +64,7 @@ export default function Leadership() {
                   </h3>
                   <p
                     className="text-xs tracking-wide mt-1 font-cinzel"
-                    style={{ color: "var(--color-muted-gold)" }}
+                    style={{ color: "var(--color-accent)" }}
                   >
                     FOUNDER &amp; CEO
                   </p>
@@ -86,7 +88,7 @@ export default function Leadership() {
                 {/* Quote */}
                 <div
                   className="pl-5 py-1 mb-8"
-                  style={{ borderLeft: "3px solid var(--color-burgundy)" }}
+                  style={{ borderLeft: "3px solid var(--color-line)" }}
                 >
                   <p
                     className="font-playfair italic text-lg leading-relaxed"
@@ -117,7 +119,7 @@ export default function Leadership() {
                       className="flex items-center gap-2 text-xs"
                       style={{ color: "var(--color-muted-grey)" }}
                     >
-                      <Icon size={12} style={{ color: "var(--color-muted-gold)" }} />
+                      <Icon size={12} style={{ color: "var(--color-accent)" }} />
                       {text}
                     </div>
                   ))}

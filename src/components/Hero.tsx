@@ -34,7 +34,7 @@ function MetricCounter({
     <div className="text-center md:text-left">
       <div
         className="text-3xl font-bold font-playfair leading-none"
-        style={{ color: "var(--color-muted-gold)" }}
+        style={{ color: "var(--color-accent)" }}
       >
         {metric.prefix}
         {display}
@@ -42,7 +42,7 @@ function MetricCounter({
       </div>
       <div
         className="text-xs mt-1 tracking-wide"
-        style={{ color: "rgba(250,247,242,0.6)" }}
+        style={{ color: "rgba(247,249,252,0.6)" }}
       >
         {metric.label}
       </div>
@@ -93,8 +93,8 @@ export default function Hero() {
     <section
       id="home"
       ref={ref}
-      className="w-full py-20 md:py-28"
-      style={{ backgroundColor: "var(--color-burgundy)" }}
+      className="on-dark w-full py-20 md:py-28"
+      style={{ backgroundColor: "var(--color-primary)" }}
     >
       <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row items-center gap-14">
         {/* Left */}
@@ -106,7 +106,7 @@ export default function Hero() {
         >
           <p
             className="text-xs tracking-[0.3em] mb-6 font-cinzel"
-            style={{ color: "var(--color-muted-gold)" }}
+            style={{ color: "var(--color-accent)" }}
           >
             STRATEGIC CORPORATE ADVISORY UAE
           </p>
@@ -116,12 +116,12 @@ export default function Hero() {
             style={{ color: "var(--color-ivory)" }}
           >
             Where Financial Expertise Meets Business{" "}
-            <span style={{ color: "var(--color-muted-gold)" }}>Confidence.</span>
+            <span style={{ color: "var(--color-accent)" }}>Confidence.</span>
           </h1>
 
           <p
             className="text-base md:text-lg leading-relaxed mb-10 max-w-xl"
-            style={{ color: "rgba(250,247,242,0.75)" }}
+            style={{ color: "rgba(247,249,252,0.75)" }}
           >
             Pioneering audit governance, precision tax structuring, and compliance
             excellence for multinational groups, conglomerates, and high-growth
@@ -135,14 +135,14 @@ export default function Hero() {
               }}
               className="px-7 py-3 text-sm font-medium tracking-widest font-cinzel transition-colors"
               style={{
-                backgroundColor: "var(--color-muted-gold)",
-                color: "var(--color-dark-slate)",
+                backgroundColor: "var(--color-button)",
+                color: "#FFFFFF",
               }}
               onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor = "var(--color-dark-gold)")
+                (e.currentTarget.style.backgroundColor = "var(--color-button-hover)")
               }
               onMouseLeave={(e) =>
-                (e.currentTarget.style.backgroundColor = "var(--color-muted-gold)")
+                (e.currentTarget.style.backgroundColor = "var(--color-button)")
               }
             >
               EXPLORE OUR SERVICES →
@@ -153,11 +153,11 @@ export default function Hero() {
               }}
               className="px-7 py-3 text-sm font-medium tracking-widest font-cinzel border transition-colors"
               style={{
-                borderColor: "rgba(197,168,128,0.6)",
+                borderColor: "color-mix(in srgb, var(--color-line) 60%, transparent)",
                 color: "var(--color-ivory)",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "rgba(197,168,128,0.15)";
+                e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--color-line) 15%, transparent)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = "transparent";
@@ -170,7 +170,7 @@ export default function Hero() {
           {/* Metrics */}
           <div
             className="flex flex-wrap gap-8 pt-8 border-t"
-            style={{ borderColor: "var(--color-muted-gold)" + "40" }}
+            style={{ borderColor: "color-mix(in srgb, var(--color-line) 30%, transparent)" }}
           >
             {METRICS.map((m) => (
               <MetricCounter key={m.label} metric={m} start={started} />
@@ -187,11 +187,11 @@ export default function Hero() {
         >
           <div
             className="relative w-full overflow-hidden"
-            style={{ height: 480, borderRadius: 2, border: "1px solid rgba(197,168,128,0.2)" }}
+            style={{ height: 480, borderRadius: 2, border: "1px solid color-mix(in srgb, var(--color-line) 20%, transparent)" }}
           >
             {/* Sky gradient */}
             <div className="absolute inset-0" style={{
-              background: "linear-gradient(180deg, #0d0408 0%, #1a0810 30%, #2d1018 55%, #4A1525 75%, #722F37 100%)",
+              background: "linear-gradient(180deg, #061F33 0%, #082F49 45%, #0C4A6E 80%, #0369A1 100%)",
             }} />
 
             {/* Stars with twinkle CSS animation */}
@@ -211,7 +211,7 @@ export default function Hero() {
               {STARS.map(([cx, cy, op, cls], i) => (
                 <circle key={i} cx={cx} cy={cy}
                   r={i % 3 === 0 ? 1.2 : 0.7}
-                  fill={i % 4 === 0 ? "#C5A880" : "rgba(250,247,242,0.6)"}
+                  fill={i % 4 === 0 ? "#D4AF70" : "rgba(247,249,252,0.6)"}
                   opacity={op}
                   className={cls}
                 />
@@ -222,16 +222,16 @@ export default function Hero() {
             <svg className="absolute bottom-0 left-0 w-full" viewBox="0 0 400 260" preserveAspectRatio="none" style={{ height: 260 }}>
               <defs>
                 <linearGradient id="bldg1" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#C5A880" stopOpacity="0.9"/>
-                  <stop offset="100%" stopColor="#4A1525" stopOpacity="1"/>
+                  <stop offset="0%" stopColor="#D4AF70" stopOpacity="0.9"/>
+                  <stop offset="100%" stopColor="#082F49" stopOpacity="1"/>
                 </linearGradient>
                 <linearGradient id="bldg2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#9E7D47" stopOpacity="0.8"/>
-                  <stop offset="100%" stopColor="#2d1018" stopOpacity="1"/>
+                  <stop offset="0%" stopColor="#B8955A" stopOpacity="0.8"/>
+                  <stop offset="100%" stopColor="#061F33" stopOpacity="1"/>
                 </linearGradient>
                 <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="rgba(197,168,128,0.25)"/>
-                  <stop offset="100%" stopColor="rgba(74,21,37,0.1)"/>
+                  <stop offset="0%" stopColor="rgba(212,175,112,0.25)"/>
+                  <stop offset="100%" stopColor="rgba(8,47,73,0.1)"/>
                 </linearGradient>
                 <style>{`
                   @keyframes winFlicker{
@@ -285,7 +285,7 @@ export default function Hero() {
                 {/* Window lights with flicker */}
                 {WINDOW_LIGHTS.map(([wx, wy, op, cls], i) => (
                   <rect key={i} x={wx} y={wy} width="3" height="2"
-                    fill="#C5A880" opacity={op} className={cls}
+                    fill="#D4AF70" opacity={op} className={cls}
                     style={{ ["--op" as string]: op }}
                   />
                 ))}
@@ -296,7 +296,7 @@ export default function Hero() {
               {/* Burj Khalifa spire — pulses after towers appear */}
               <motion.polygon
                 points="168,0 174,60 162,60"
-                fill="#C5A880"
+                fill="#D4AF70"
                 initial={{ opacity: 0, y: 55 }}
                 animate={{ opacity: [0, 0.9, 0.5, 0.9], y: [55, 55, 0, 0] }}
                 transition={{ duration: 1.4, delay: 1.0, times: [0, 0.4, 0.7, 1], ease: "easeOut" }}
@@ -310,9 +310,9 @@ export default function Hero() {
                   key={badge.label}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-sm text-xs font-cinzel tracking-wide"
                   style={{
-                    backgroundColor: "rgba(197,168,128,0.12)",
-                    border: "1px solid rgba(197,168,128,0.35)",
-                    color: "var(--color-muted-gold)",
+                    backgroundColor: "color-mix(in srgb, var(--color-line) 12%, transparent)",
+                    border: "1px solid color-mix(in srgb, var(--color-line) 35%, transparent)",
+                    color: "var(--color-accent)",
                     backdropFilter: "blur(4px)",
                   }}
                   initial={{ opacity: 0, x: 24 }}
@@ -329,20 +329,20 @@ export default function Hero() {
             <motion.div
               className="absolute bottom-0 left-0 right-0 p-5"
               style={{
-                background: "linear-gradient(0deg, rgba(10,2,6,0.95) 0%, rgba(42,10,20,0.85) 60%, transparent 100%)",
+                background: "linear-gradient(0deg, rgba(6,31,51,0.95) 0%, rgba(8,47,73,0.82) 60%, transparent 100%)",
               }}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 1.8 }}
             >
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-4 h-px" style={{ backgroundColor: "var(--color-muted-gold)" }}/>
+                <div className="w-4 h-px" style={{ backgroundColor: "var(--color-line)" }}/>
                 <p className="text-xs tracking-[0.25em] font-cinzel"
-                  style={{ color: "var(--color-muted-gold)" }}>
+                  style={{ color: "var(--color-accent)" }}>
                   UAE CORPORATE TAX &amp; REGULATORY ALIGNED
                 </p>
               </div>
-              <p className="text-xs leading-relaxed" style={{ color: "rgba(250,247,242,0.65)" }}>
+              <p className="text-xs leading-relaxed" style={{ color: "rgba(247,249,252,0.65)" }}>
                 Committed to compliance excellence and international financial reporting standards.
               </p>
             </motion.div>

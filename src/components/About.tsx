@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { LogoMark } from "@/components/Logo";
 
 const PILLARS = [
   { num: "01", title: "Regulatory Precision", body: "Deep command of UAE Federal Tax Authority requirements, IFRS standards and GCC regulatory frameworks." },
@@ -22,14 +23,14 @@ export default function About() {
 
       {/* Top banner */}
       <div
-        className="w-full py-3 overflow-hidden"
-        style={{ backgroundColor: "var(--color-dark-slate)", borderBottom: "1px solid rgba(197,168,128,0.15)" }}
+        className="on-dark w-full py-3 overflow-hidden"
+        style={{ backgroundColor: "var(--color-primary-deep)", borderBottom: "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)" }}
       >
         <div className="flex gap-12 animate-none whitespace-nowrap px-6 max-w-7xl mx-auto">
           {["Corporate Tax Advisory", "VAT Compliance", "Statutory Audit", "Transfer Pricing", "IFRS Reporting", "Virtual CFO"].map((item) => (
             <span key={item} className="text-xs font-cinzel tracking-widest inline-flex items-center gap-3"
-              style={{ color: "var(--color-muted-gold)" }}>
-              <span style={{ color: "rgba(197,168,128,0.4)" }}>◆</span> {item}
+              style={{ color: "var(--color-accent)" }}>
+              <span style={{ color: "color-mix(in srgb, var(--color-line) 40%, transparent)" }}>◆</span> {item}
             </span>
           ))}
         </div>
@@ -46,13 +47,13 @@ export default function About() {
             transition={{ duration: 0.6 }}
           >
             <p className="text-xs tracking-[0.3em] mb-4 font-cinzel"
-              style={{ color: "var(--color-muted-gold)" }}>
+              style={{ color: "var(--color-accent)" }}>
               INSTITUTIONAL BACKGROUND
             </p>
             <h2 className="font-playfair text-4xl md:text-5xl xl:text-6xl font-bold leading-tight"
               style={{ color: "var(--color-dark-slate)" }}>
               Built on Expertise.{" "}
-              <span className="italic" style={{ color: "var(--color-burgundy)" }}>
+              <span className="italic" style={{ color: "var(--color-sky-blue)" }}>
                 Driven by Inviolable Trust.
               </span>
             </h2>
@@ -81,7 +82,7 @@ export default function About() {
         {/* Stats row */}
         <motion.div
           className="grid grid-cols-2 md:grid-cols-4 gap-px mb-16"
-          style={{ backgroundColor: "rgba(197,168,128,0.2)", border: "1px solid rgba(197,168,128,0.2)" }}
+          style={{ backgroundColor: "color-mix(in srgb, var(--color-line) 20%, transparent)", border: "1px solid color-mix(in srgb, var(--color-line) 20%, transparent)" }}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -91,7 +92,7 @@ export default function About() {
             <div key={s.label} className="flex flex-col items-center justify-center py-8 px-4 text-center"
               style={{ backgroundColor: i % 2 === 0 ? "var(--color-white)" : "var(--color-cream)" }}>
               <div className="font-playfair text-3xl font-bold mb-1"
-                style={{ color: "var(--color-burgundy)" }}>
+                style={{ color: "var(--color-sky-blue)" }}>
                 {s.value}
               </div>
               <div className="text-xs font-cinzel tracking-wider"
@@ -113,23 +114,23 @@ export default function About() {
                 className="p-6 rounded-sm group hover:-translate-y-0.5 transition-all duration-300"
                 style={{
                   backgroundColor: "var(--color-white)",
-                  border: "1px solid rgba(197,168,128,0.25)",
-                  boxShadow: "0 1px 8px rgba(74,21,37,0.04)",
+                  border: "1px solid color-mix(in srgb, var(--color-line) 25%, transparent)",
+                  boxShadow: "0 1px 8px rgba(8,47,73,0.04)",
                 }}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
-                whileHover={{ boxShadow: "0 8px 32px rgba(74,21,37,0.1)" }}
+                whileHover={{ boxShadow: "0 8px 32px rgba(8,47,73,0.1)" }}
               >
                 <div className="flex items-start gap-4">
                   <span className="font-playfair text-3xl font-bold leading-none shrink-0"
-                    style={{ color: "rgba(74,21,37,0.1)" }}>
+                    style={{ color: "rgba(2,132,199,0.1)" }}>
                     {p.num}
                   </span>
                   <div>
                     <div className="w-5 h-0.5 mb-3 transition-all duration-300 group-hover:w-8"
-                      style={{ backgroundColor: "var(--color-muted-gold)" }} />
+                      style={{ backgroundColor: "var(--color-line)" }} />
                     <h4 className="font-playfair text-base font-bold mb-2"
                       style={{ color: "var(--color-dark-slate)" }}>
                       {p.title}
@@ -153,35 +154,31 @@ export default function About() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             {/* Main visual */}
-            <div className="relative overflow-hidden rounded-sm"
+            <div className="on-dark relative overflow-hidden rounded-sm"
               style={{
                 height: 300,
-                background: "linear-gradient(145deg, #0d0408 0%, #2a0a14 40%, #4A1525 70%, #722F37 100%)",
-                border: "1px solid rgba(197,168,128,0.2)",
+                background: "linear-gradient(145deg, #061F33 0%, #082F49 50%, #0C4A6E 100%)",
+                border: "1px solid color-mix(in srgb, var(--color-line) 20%, transparent)",
               }}>
               {/* Pattern */}
               <div className="absolute inset-0 opacity-10"
                 style={{
-                  backgroundImage: "repeating-linear-gradient(45deg, rgba(197,168,128,0.6) 0px, rgba(197,168,128,0.6) 1px, transparent 1px, transparent 40px)",
+                  backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-line) 60%, transparent) 0px, color-mix(in srgb, var(--color-line) 60%, transparent) 1px, transparent 1px, transparent 40px)",
                 }} />
               {/* Centre emblem */}
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-5">
                 <svg viewBox="0 0 120 120" className="w-28 h-28">
-                  <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(197,168,128,0.3)" strokeWidth="1"/>
-                  <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(197,168,128,0.5)" strokeWidth="0.8"/>
-                  <circle cx="60" cy="60" r="33" fill="none" stroke="rgba(197,168,128,0.2)" strokeWidth="0.6"/>
-                  {/* Diamond */}
-                  <polygon points="60,20 90,60 60,100 30,60" fill="none" stroke="rgba(197,168,128,0.6)" strokeWidth="1.2"/>
-                  <polygon points="60,32 78,60 60,88 42,60" fill="rgba(74,21,37,0.4)" stroke="rgba(197,168,128,0.4)" strokeWidth="0.8"/>
-                  <text x="60" y="65" textAnchor="middle" fontFamily="serif" fontSize="11"
-                    fill="rgba(197,168,128,0.9)" letterSpacing="2">CL</text>
+                  <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(212,175,112,0.3)" strokeWidth="1"/>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(212,175,112,0.5)" strokeWidth="0.8"/>
+                  <circle cx="60" cy="60" r="33" fill="none" stroke="rgba(212,175,112,0.2)" strokeWidth="0.6"/>
+                  <LogoMark idPrefix="about-logo" x="20" y="27" width="80" height="67" />
                 </svg>
                 <div className="text-center px-6">
                   <p className="font-cinzel text-xs tracking-[0.3em] mb-1"
-                    style={{ color: "var(--color-muted-gold)" }}>
+                    style={{ color: "var(--color-accent)" }}>
                     CREST LINE
                   </p>
-                  <p className="text-xs" style={{ color: "rgba(250,247,242,0.5)" }}>
+                  <p className="text-xs" style={{ color: "rgba(247,249,252,0.5)" }}>
                     Tax · Audit · Accounting
                   </p>
                 </div>
@@ -189,13 +186,13 @@ export default function About() {
             </div>
 
             {/* Compliance strip */}
-            <div className="p-5 rounded-sm"
+            <div className="on-dark p-5 rounded-sm"
               style={{
-                backgroundColor: "var(--color-dark-slate)",
-                border: "1px solid rgba(197,168,128,0.15)",
+                backgroundColor: "var(--color-primary-deep)",
+                border: "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)",
               }}>
               <p className="text-xs font-cinzel tracking-[0.2em] mb-3"
-                style={{ color: "var(--color-muted-gold)" }}>
+                style={{ color: "var(--color-accent)" }}>
                 REGULATORY CREDENTIALS
               </p>
               <div className="space-y-2">
@@ -206,7 +203,7 @@ export default function About() {
                   "Economic Substance Regulations Compliant",
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-2 text-xs"
-                    style={{ color: "rgba(250,247,242,0.65)" }}>
+                    style={{ color: "rgba(247,249,252,0.65)" }}>
                     <span style={{ color: "#6ee7b7", fontSize: 10 }}>✓</span>
                     {item}
                   </div>

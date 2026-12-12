@@ -1,21 +1,12 @@
 import { Mail, Phone, MapPin } from "lucide-react";
 import { COMPANY } from "@/lib/data";
-
-function KiteLogo() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
-      <polygon points="18,2 32,18 18,30 4,18" fill="var(--color-muted-gold)" opacity="0.85" />
-      <polygon points="18,8 26,18 18,26 10,18" fill="none" stroke="var(--color-burgundy)" strokeWidth="1" />
-      <circle cx="18" cy="18" r="2" fill="var(--color-ivory)" opacity="0.7" />
-    </svg>
-  );
-}
+import Logo from "@/components/Logo";
 
 export default function Footer() {
   return (
-    <footer style={{ backgroundColor: "#0d0408" }}>
+    <footer className="on-dark" style={{ backgroundColor: "#082F49" }}>
       {/* Gold top border */}
-      <div className="w-full h-px" style={{ background: "linear-gradient(90deg, transparent 0%, rgba(197,168,128,0.6) 30%, rgba(197,168,128,0.6) 70%, transparent 100%)" }} />
+      <div className="w-full h-px" style={{ background: "linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-line) 60%, transparent) 30%, color-mix(in srgb, var(--color-line) 60%, transparent) 70%, transparent 100%)" }} />
 
       <div className="max-w-7xl mx-auto px-6 pt-16 pb-8">
         {/* Main grid */}
@@ -23,21 +14,11 @@ export default function Footer() {
 
           {/* Col 1 — Brand */}
           <div className="xl:col-span-1">
-            <div className="flex items-center gap-3 mb-5">
-              <KiteLogo />
-              <div>
-                <div className="text-sm font-bold tracking-[0.2em] font-cinzel"
-                  style={{ color: "var(--color-muted-gold)" }}>
-                  CREST LINE
-                </div>
-                <div className="text-[9px] tracking-wider font-cinzel"
-                  style={{ color: "rgba(250,247,242,0.45)" }}>
-                  FINANCE AND TAX CONSULTANTS LLC
-                </div>
-              </div>
+            <div className="mb-5">
+              <Logo variant="dark" idPrefix="footer-logo" />
             </div>
             <p className="text-xs leading-relaxed mb-6"
-              style={{ color: "rgba(250,247,242,0.55)" }}>
+              style={{ color: "rgba(247,249,252,0.55)" }}>
               Strategic financial advisory, tax, audit and accounting solutions
               supporting business confidence and sustainable growth across the UAE,
               GCC and international markets.
@@ -47,8 +28,8 @@ export default function Footer() {
                 <div key={s}
                   className="w-7 h-7 flex items-center justify-center rounded-sm text-xs font-bold font-cinzel cursor-pointer hover:opacity-80 transition-opacity"
                   style={{
-                    border: "1px solid rgba(197,168,128,0.25)",
-                    color: "var(--color-muted-gold)",
+                    border: "1px solid color-mix(in srgb, var(--color-line) 25%, transparent)",
+                    color: "var(--color-accent)",
                   }}>
                   {s}
                 </div>
@@ -60,8 +41,8 @@ export default function Footer() {
           <div>
             <h4 className="text-xs tracking-[0.25em] font-cinzel mb-6 pb-3"
               style={{
-                color: "var(--color-muted-gold)",
-                borderBottom: "1px solid rgba(197,168,128,0.15)",
+                color: "var(--color-accent)",
+                borderBottom: "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)",
               }}>
               ADVISORY PRACTICES
             </h4>
@@ -75,9 +56,9 @@ export default function Footer() {
                 "Virtual CFO",
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2">
-                  <span style={{ color: "rgba(197,168,128,0.3)", fontSize: 7 }}>◆</span>
+                  <span style={{ color: "color-mix(in srgb, var(--color-line) 30%, transparent)", fontSize: 7 }}>◆</span>
                   <span className="text-xs cursor-pointer hover:opacity-90 transition-opacity"
-                    style={{ color: "rgba(250,247,242,0.6)" }}>
+                    style={{ color: "rgba(247,249,252,0.6)" }}>
                     {item}
                   </span>
                 </li>
@@ -89,24 +70,24 @@ export default function Footer() {
           <div>
             <h4 className="text-xs tracking-[0.25em] font-cinzel mb-6 pb-3"
               style={{
-                color: "var(--color-muted-gold)",
-                borderBottom: "1px solid rgba(197,168,128,0.15)",
+                color: "var(--color-accent)",
+                borderBottom: "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)",
               }}>
               REGIONAL HEADQUARTERS
             </h4>
             <ul className="space-y-3">
               {[
                 { city: "Dubai", country: "UAE — Primary Office" },
-                { city: "Abu Dhabi", country: "UAE" },
-                { city: "Riyadh", country: "Saudi Arabia" },
-                { city: "London", country: "United Kingdom" },
-                { city: "Singapore", country: "Singapore" },
+                // { city: "Abu Dhabi", country: "UAE" },
+                // { city: "Riyadh", country: "Saudi Arabia" },
+                // { city: "London", country: "United Kingdom" },
+                // { city: "Singapore", country: "Singapore" },
               ].map((loc) => (
                 <li key={loc.city} className="flex flex-col">
-                  <span className="text-xs font-medium" style={{ color: "rgba(250,247,242,0.75)" }}>
+                  <span className="text-xs font-medium" style={{ color: "rgba(247,249,252,0.75)" }}>
                     {loc.city}
                   </span>
-                  <span className="text-xs" style={{ color: "rgba(250,247,242,0.4)" }}>
+                  <span className="text-xs" style={{ color: "rgba(247,249,252,0.4)" }}>
                     {loc.country}
                   </span>
                 </li>
@@ -118,8 +99,8 @@ export default function Footer() {
           <div>
             <h4 className="text-xs tracking-[0.25em] font-cinzel mb-6 pb-3"
               style={{
-                color: "var(--color-muted-gold)",
-                borderBottom: "1px solid rgba(197,168,128,0.15)",
+                color: "var(--color-accent)",
+                borderBottom: "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)",
               }}>
               CONTACT US
             </h4>
@@ -130,17 +111,17 @@ export default function Footer() {
                 { Icon: MapPin, text: COMPANY.addressFull },
               ].map(({ Icon, text }) => (
                 <div key={text} className="flex items-start gap-3 text-xs"
-                  style={{ color: "rgba(250,247,242,0.6)" }}>
-                  <Icon size={12} className="mt-0.5 shrink-0" style={{ color: "var(--color-muted-gold)" }} />
+                  style={{ color: "rgba(247,249,252,0.6)" }}>
+                  <Icon size={12} className="mt-0.5 shrink-0" style={{ color: "var(--color-accent)" }} />
                   {text}
                 </div>
               ))}
             </div>
             <div className="p-3 rounded-sm text-xs leading-relaxed"
               style={{
-                color: "rgba(250,247,242,0.4)",
-                border: "1px solid rgba(197,168,128,0.12)",
-                backgroundColor: "rgba(197,168,128,0.03)",
+                color: "rgba(247,249,252,0.4)",
+                border: "1px solid color-mix(in srgb, var(--color-line) 12%, transparent)",
+                backgroundColor: "color-mix(in srgb, var(--color-line) 3%, transparent)",
               }}>
               Registered professional services firm operating in compliance with UAE regulatory requirements.
             </div>
@@ -149,15 +130,15 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
-          style={{ borderTop: "1px solid rgba(197,168,128,0.12)" }}>
-          <p className="text-xs" style={{ color: "rgba(250,247,242,0.35)" }}>
+          style={{ borderTop: "1px solid color-mix(in srgb, var(--color-line) 12%, transparent)" }}>
+          <p className="text-xs" style={{ color: "rgba(247,249,252,0.35)" }}>
             © 2026 {COMPANY.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap gap-5 justify-center">
             {["Privacy Policy", "Cookie Policy", "Terms of Engagement", "Disclaimer"].map((link) => (
               <span key={link}
                 className="text-xs cursor-pointer hover:opacity-80 transition-opacity"
-                style={{ color: "rgba(250,247,242,0.4)" }}>
+                style={{ color: "rgba(247,249,252,0.4)" }}>
                 {link}
               </span>
             ))}

@@ -26,8 +26,8 @@ export default function TopBar() {
 
   return (
     <div
-      className="w-full text-xs py-2 px-4"
-      style={{ backgroundColor: "var(--color-burgundy)", color: "var(--color-muted-gold)" }}
+      className="on-dark w-full text-xs py-2 px-4"
+      style={{ backgroundColor: "var(--color-primary)", color: "var(--color-accent)" }}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         <span className="whitespace-nowrap" style={{ color: "var(--color-ivory)" }}>
@@ -35,9 +35,9 @@ export default function TopBar() {
         </span>
         <span className="hidden md:flex items-center gap-3 tracking-wide font-cinzel">
           <span>UAE Corporate Tax Registered</span>
-          <span style={{ color: "var(--color-muted-gold)" }}>|</span>
+          <span style={{ color: "var(--color-accent)" }}>|</span>
           <span>VAT Registered</span>
-          <span style={{ color: "var(--color-muted-gold)" }}>|</span>
+          <span style={{ color: "var(--color-accent)" }}>|</span>
           <span>IFRS Compliant</span>
         </span>
         <span className="whitespace-nowrap" style={{ color: "var(--color-ivory)" }}>

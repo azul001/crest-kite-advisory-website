@@ -203,19 +203,19 @@ export default function Services() {
 
       {/* Hero Header */}
       <div
-        className="w-full py-20 relative overflow-hidden"
-        style={{ backgroundColor: "var(--color-burgundy)" }}
+        className="on-dark w-full py-20 relative overflow-hidden"
+        style={{ backgroundColor: "var(--color-primary)" }}
       >
         {/* subtle geometric overlay */}
         <div className="absolute inset-0 opacity-10 pointer-events-none"
           style={{
-            backgroundImage: "repeating-linear-gradient(45deg, rgba(197,168,128,0.4) 0px, rgba(197,168,128,0.4) 1px, transparent 1px, transparent 60px)",
+            backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-line) 40%, transparent) 0px, color-mix(in srgb, var(--color-line) 40%, transparent) 1px, transparent 1px, transparent 60px)",
           }}
         />
         <div className="max-w-7xl mx-auto px-6 relative">
           <motion.p
             className="text-xs tracking-[0.3em] mb-4 font-cinzel"
-            style={{ color: "var(--color-muted-gold)" }}
+            style={{ color: "var(--color-accent)" }}
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
           >
             PRACTICE SPECIALTIES
@@ -228,7 +228,7 @@ export default function Services() {
           >
             Tax Advisory &amp; Compliance
           </motion.h2>
-          <div className="w-16 h-0.5" style={{ backgroundColor: "var(--color-muted-gold)" }} />
+          <div className="w-16 h-0.5" style={{ backgroundColor: "var(--color-line)" }} />
         </div>
       </div>
 
@@ -244,7 +244,7 @@ export default function Services() {
           <div
             className="w-full py-10"
             style={{
-              borderBottom: "1px solid rgba(197,168,128,0.3)",
+              borderBottom: "1px solid color-mix(in srgb, var(--color-line) 30%, transparent)",
               borderTop: ci > 0 ? "none" : "none",
             }}
           >
@@ -256,7 +256,7 @@ export default function Services() {
                 transition={{ duration: 0.5 }}
               >
                 <p className="text-xs tracking-[0.3em] font-cinzel mb-2"
-                  style={{ color: "var(--color-muted-gold)" }}>
+                  style={{ color: "var(--color-accent)" }}>
                   {cat.eyebrow}
                 </p>
                 <h3 className="font-playfair text-2xl md:text-3xl font-bold mb-3"
@@ -280,19 +280,19 @@ export default function Services() {
                   className="p-5 rounded-sm flex flex-col gap-2 group transition-all duration-300 hover:-translate-y-0.5"
                   style={{
                     backgroundColor: "var(--color-white)",
-                    border: "1px solid rgba(197,168,128,0.25)",
-                    boxShadow: "0 1px 8px rgba(74,21,37,0.04)",
+                    border: "1px solid color-mix(in srgb, var(--color-line) 25%, transparent)",
+                    boxShadow: "0 1px 8px rgba(8,47,73,0.04)",
                   }}
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.35, delay: si * 0.04 }}
-                  whileHover={{ boxShadow: "0 6px 24px rgba(74,21,37,0.1)" }}
+                  whileHover={{ boxShadow: "0 6px 24px rgba(8,47,73,0.1)" }}
                 >
                   {/* Accent bar */}
                   <div
                     className="w-6 h-0.5 mb-1 transition-all duration-300 group-hover:w-10"
-                    style={{ backgroundColor: "var(--color-muted-gold)" }}
+                    style={{ backgroundColor: "var(--color-line)" }}
                   />
                   <h4
                     className="font-playfair text-sm font-bold leading-snug"
@@ -314,7 +314,7 @@ export default function Services() {
       ))}
 
       {/* Free Zone Matrix */}
-      <div style={{ backgroundColor: "var(--color-dark-slate)" }} className="w-full py-16">
+      <div style={{ backgroundColor: "var(--color-primary-deep)" }} className="on-dark w-full py-16">
         <div className="max-w-7xl mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -324,7 +324,7 @@ export default function Services() {
             className="mb-10"
           >
             <p className="text-xs tracking-[0.3em] font-cinzel mb-3"
-              style={{ color: "var(--color-muted-gold)" }}>
+              style={{ color: "var(--color-accent)" }}>
               UAE CORPORATE TAX — LAW NO. 47 &amp; FREE ZONE MATRIX
             </p>
             <h3 className="font-playfair text-2xl md:text-3xl font-bold"
@@ -336,10 +336,10 @@ export default function Services() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
-                <tr style={{ backgroundColor: "var(--color-burgundy)" }}>
+                <tr style={{ backgroundColor: "var(--color-primary)" }}>
                   {["Free Zone / Entity", "Category", "CT Rate", "VAT Treatment", "ESR Required", "QFZP Eligible"].map(h => (
                     <th key={h} className="px-4 py-3 text-left font-cinzel text-xs tracking-wider"
-                      style={{ color: "var(--color-muted-gold)", borderBottom: "2px solid rgba(197,168,128,0.3)" }}>
+                      style={{ color: "var(--color-accent)", borderBottom: "2px solid color-mix(in srgb, var(--color-line) 30%, transparent)" }}>
                       {h}
                     </th>
                   ))}
@@ -355,7 +355,7 @@ export default function Services() {
                     transition={{ delay: i * 0.08 }}
                     style={{
                       backgroundColor: i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.06)",
-                      borderBottom: "1px solid rgba(197,168,128,0.1)",
+                      borderBottom: "1px solid color-mix(in srgb, var(--color-line) 10%, transparent)",
                     }}
                   >
                     <td className="px-4 py-3 font-medium font-playfair"
@@ -387,9 +387,9 @@ export default function Services() {
 
       {/* CTA Strip */}
       <div
-        className="w-full py-16"
+        className="on-dark w-full py-16"
         style={{
-          background: "linear-gradient(135deg, var(--color-burgundy) 0%, var(--color-secondary-burgundy) 60%, var(--color-deep-wine) 100%)",
+          background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 60%, var(--color-primary-deep) 100%)",
         }}
       >
         <div className="max-w-7xl mx-auto px-6">
@@ -402,14 +402,14 @@ export default function Services() {
               transition={{ duration: 0.6 }}
             >
               <p className="text-xs tracking-[0.3em] font-cinzel mb-3"
-                style={{ color: "var(--color-muted-gold)" }}>
+                style={{ color: "var(--color-accent)" }}>
                 NEED PROFESSIONAL TAX SUPPORT?
               </p>
               <h3 className="font-playfair text-2xl md:text-3xl font-bold leading-snug mb-4"
                 style={{ color: "var(--color-ivory)" }}>
                 Let Our Specialists Handle Your UAE Tax Obligations
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: "rgba(250,247,242,0.7)" }}>
+              <p className="text-sm leading-relaxed" style={{ color: "rgba(247,249,252,0.7)" }}>
                 From corporate tax registration to FTA audit defence — Crest Line delivers
                 precision, speed and strategic value across every engagement.
               </p>
@@ -426,8 +426,8 @@ export default function Services() {
                 onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
                 className="px-8 py-4 text-xs font-cinzel tracking-widest transition-all duration-200 hover:opacity-90"
                 style={{
-                  backgroundColor: "var(--color-muted-gold)",
-                  color: "var(--color-dark-slate)",
+                  backgroundColor: "var(--color-button)",
+                  color: "#FFFFFF",
                 }}
               >
                 SCHEDULE A STRATEGY SESSION →
@@ -436,7 +436,7 @@ export default function Services() {
                 onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
                 className="px-8 py-4 text-xs font-cinzel tracking-widest border transition-all duration-200 hover:bg-white/10"
                 style={{
-                  borderColor: "rgba(197,168,128,0.5)",
+                  borderColor: "color-mix(in srgb, var(--color-line) 50%, transparent)",
                   color: "var(--color-ivory)",
                 }}
               >
