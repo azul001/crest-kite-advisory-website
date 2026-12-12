@@ -53,7 +53,7 @@ export default function Advantage() {
 
       {/* Dark header band */}
       <div
-        className="on-dark w-full py-16"
+        className="on-sky w-full py-16"
         style={{
           background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 60%, var(--color-primary-deep) 100%)",
         }}
@@ -78,7 +78,7 @@ export default function Advantage() {
             </motion.div>
             <motion.p
               className="text-base leading-relaxed"
-              style={{ color: "rgba(247,249,252,0.72)" }}
+              style={{ color: "rgba(247,249,252,0.92)" }}
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -143,7 +143,7 @@ export default function Advantage() {
       </div>
 
       {/* Practice strip */}
-      <div className="on-dark"
+      <div className="on-sky"
         style={{
           backgroundColor: "var(--color-primary-deep)",
           borderTop: "1px solid color-mix(in srgb, var(--color-line) 12%, transparent)",

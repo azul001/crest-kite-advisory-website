@@ -64,15 +64,15 @@ export default function ContactForm() {
   return (
     <section
       id="contact"
-      className="on-dark w-full relative overflow-hidden"
+      className="on-sky w-full relative overflow-hidden"
       style={{
-        background: "linear-gradient(145deg, #061F33 0%, #082F49 45%, #0C4A6E 100%)",
+        background: "linear-gradient(145deg, #0369A1 0%, #0284C7 55%, #0EA5E9 100%)",
       }}
     >
       <style>{`
         #contact input::placeholder,
         #contact textarea::placeholder { color: rgba(247,249,252,0.3); }
-        #contact select option { background-color: #082F49; color: rgba(247,249,252,0.9); }
+        #contact select option { background-color: #0369A1; color: rgba(247,249,252,0.9); }
       `}</style>
       {/* Pattern overlay */}
       <div className="absolute inset-0 opacity-[0.07] pointer-events-none"
@@ -113,7 +113,7 @@ export default function ContactForm() {
               {["Corporate Tax Advisory", "VAT & Excise Compliance", "Audit & Assurance", "Transfer Pricing", "Accounting & CFO Services", "International Tax Advisory"].map((item) => (
                 <div key={item} className="flex items-center gap-3">
                   <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: "var(--color-accent)" }} />
-                  <span className="text-sm" style={{ color: "rgba(247,249,252,0.8)" }}>{item}</span>
+                  <span className="text-sm" style={{ color: "rgba(247,249,252,0.92)" }}>{item}</span>
                 </div>
               ))}
             </div>
@@ -154,7 +154,7 @@ export default function ContactForm() {
                 <h3 className="font-playfair text-2xl font-bold" style={{ color: "var(--color-ivory)" }}>
                   Inquiry Received
                 </h3>
-                <p className="text-sm max-w-sm leading-relaxed" style={{ color: "rgba(247,249,252,0.65)" }}>
+                <p className="text-sm max-w-sm leading-relaxed" style={{ color: "rgba(247,249,252,0.90)" }}>
                   Thank you for reaching out. Our advisory team will review your inquiry
                   and respond within one business day.
                 </p>
@@ -165,7 +165,7 @@ export default function ContactForm() {
                   <h3 className="font-playfair text-2xl font-bold mb-2" style={{ color: "var(--color-ivory)" }}>
                     Schedule Priority Assessment
                   </h3>
-                  <p className="text-sm" style={{ color: "rgba(247,249,252,0.55)" }}>
+                  <p className="text-sm" style={{ color: "rgba(247,249,252,0.80)" }}>
                     Please provide your corporate details and advisory requirements.
                   </p>
                 </div>
@@ -217,14 +217,14 @@ export default function ContactForm() {
                     <select {...register("scope")} style={{
                       ...inputCls(!!errors.scope),
                       appearance: "none",
-                      backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23D4AF70' strokeWidth='1.5' fill='none' strokeLinecap='round'/%3E%3C/svg%3E\")",
+                      backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23FCE3A8' strokeWidth='1.5' fill='none' strokeLinecap='round'/%3E%3C/svg%3E\")",
                       backgroundRepeat: "no-repeat",
                       backgroundPosition: "right 12px center",
                       paddingRight: 36,
                     }}>
-                      <option value="" style={{ backgroundColor: "#082F49" }}>Select advisory scope</option>
+                      <option value="" style={{ backgroundColor: "#0369A1" }}>Select advisory scope</option>
                       {ADVISORY_SCOPES.map((s) => (
-                        <option key={s} value={s} style={{ backgroundColor: "#082F49" }}>{s}</option>
+                        <option key={s} value={s} style={{ backgroundColor: "#0369A1" }}>{s}</option>
                       ))}
                     </select>
                     <FieldError msg={errors.scope?.message} />
@@ -246,7 +246,7 @@ export default function ContactForm() {
                       className="mt-0.5 w-4 h-4 shrink-0"
                       style={{ accentColor: "var(--color-accent)" }} />
                     <label htmlFor="consent" className="text-xs leading-relaxed cursor-pointer"
-                      style={{ color: "rgba(247,249,252,0.55)" }}>
+                      style={{ color: "rgba(247,249,252,0.80)" }}>
                       I acknowledge the privacy notice and understand that my information will be
                       handled confidentially for the purpose of responding to this inquiry.
                     </label>
@@ -257,7 +257,7 @@ export default function ContactForm() {
                     className="w-full py-4 text-sm font-medium tracking-widest font-cinzel transition-all disabled:opacity-60"
                     style={{
                       backgroundColor: loading ? "var(--color-button-hover)" : "var(--color-button)",
-                      color: "#FFFFFF",
+                      color: "var(--color-button-text)",
                     }}
                     onMouseEnter={(e) => { if (!loading) e.currentTarget.style.backgroundColor = "var(--color-button-hover)"; }}
                     onMouseLeave={(e) => { if (!loading) e.currentTarget.style.backgroundColor = "var(--color-button)"; }}

@@ -203,7 +203,7 @@ export default function Services() {
 
       {/* Hero Header */}
       <div
-        className="on-dark w-full py-20 relative overflow-hidden"
+        className="on-sky w-full py-20 relative overflow-hidden"
         style={{ backgroundColor: "var(--color-primary)" }}
       >
         {/* subtle geometric overlay */}
@@ -314,7 +314,7 @@ export default function Services() {
       ))}
 
       {/* Free Zone Matrix */}
-      <div style={{ backgroundColor: "var(--color-primary-deep)" }} className="on-dark w-full py-16">
+      <div style={{ backgroundColor: "var(--color-primary-deep)" }} className="on-sky w-full py-16">
         <div className="max-w-7xl mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -387,7 +387,7 @@ export default function Services() {
 
       {/* CTA Strip */}
       <div
-        className="on-dark w-full py-16"
+        className="on-sky w-full py-16"
         style={{
           background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 60%, var(--color-primary-deep) 100%)",
         }}
@@ -427,7 +427,7 @@ export default function Services() {
                 className="px-8 py-4 text-xs font-cinzel tracking-widest transition-all duration-200 hover:opacity-90"
                 style={{
                   backgroundColor: "var(--color-button)",
-                  color: "#FFFFFF",
+                  color: "var(--color-button-text)",
                 }}
               >
                 SCHEDULE A STRATEGY SESSION →

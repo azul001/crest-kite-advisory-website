@@ -26,9 +26,9 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className={`${scrolled ? "" : "on-dark "}sticky top-0 z-50 w-full transition-all duration-400`}
+        className={`${scrolled ? "" : "on-sky "}sticky top-0 z-50 w-full transition-all duration-400`}
         style={{
-          backgroundColor: scrolled ? "var(--color-ivory)" : "var(--color-primary)",
+          backgroundColor: scrolled ? "var(--color-ivory)" : "var(--color-primary-deep)",
           borderBottom: scrolled ? "1px solid color-mix(in srgb, var(--color-line) 40%, transparent)" : "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)",
           boxShadow: scrolled ? "0 2px 20px rgba(8,47,73,0.08)" : "none",
         }}
@@ -65,7 +65,7 @@ export default function Navbar() {
             <a
               href={`tel:${COMPANY.phone.replace(/\s/g, "")}`}
               className="flex items-center gap-1.5 text-xs"
-              style={{ color: scrolled ? "var(--color-muted-grey)" : "rgba(247,249,252,0.65)" }}
+              style={{ color: scrolled ? "var(--color-muted-grey)" : "rgba(247,249,252,0.90)" }}
             >
               <Phone size={12} />
               {COMPANY.phone}
@@ -74,7 +74,7 @@ export default function Navbar() {
               className="text-xs font-medium border px-2 py-1 rounded-sm cursor-pointer"
               style={{
                 borderColor: "var(--color-accent)",
-                color: scrolled ? "var(--color-muted-grey)" : "rgba(247,249,252,0.75)",
+                color: scrolled ? "var(--color-muted-grey)" : "rgba(247,249,252,0.92)",
               }}
             >
               EN
@@ -84,7 +84,7 @@ export default function Navbar() {
               className="text-xs font-medium tracking-widest px-4 py-2 rounded-sm font-cinzel transition-colors"
               style={{
                 backgroundColor: "var(--color-button)",
-                color: "#FFFFFF",
+                color: "var(--color-button-text)",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.backgroundColor = "var(--color-button-hover)";

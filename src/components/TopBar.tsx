@@ -26,8 +26,8 @@ export default function TopBar() {
 
   return (
     <div
-      className="on-dark w-full text-xs py-2 px-4"
-      style={{ backgroundColor: "var(--color-primary)", color: "var(--color-accent)" }}
+      className="on-sky w-full text-xs py-2 px-4"
+      style={{ backgroundColor: "var(--color-primary-deep)", color: "var(--color-accent)" }}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         <span className="whitespace-nowrap" style={{ color: "var(--color-ivory)" }}>

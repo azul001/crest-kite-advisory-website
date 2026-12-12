@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #082F49;        /* Midnight Navy: header, footer, dark sections */
-  --color-primary-deep: #061F33;
-  --color-primary-light: #0C4A6E;
+  --color-primary: #0284C7;        /* Sky Blue: header bands, feature sections */
+  --color-primary-deep: #0369A1;   /* top bar, navbar, footer, strips */
+  --color-primary-light: #0EA5E9;
   --color-ivory: #F5FAFF;
   --color-cream: #E7F4FD;
   --color-white: #FFFFFF;
@@ -12,6 +12,7 @@
   --color-line: #D4AF70;           /* Champagne Gold: premium accents, decorative lines */
   --color-button: #0369A1;         /* Deep Blue: buttons */
   --color-button-hover: #0284C7;
+  --color-button-text: #FFFFFF;
   --color-dark-slate: #082F49;
   --color-muted-grey: #4F6578;
   --color-sky-blue: #0284C7;
@@ -22,10 +23,14 @@
   --font-inter: var(--font-carlito), Calibri, sans-serif;
 }
 
-/* On navy sections a blue accent has too little contrast, so labels and highlights turn gold there. */
-.on-dark {
-  --color-accent: #D4AF70;
-  --color-accent-dark: #E6C68E;
+/* On sky-blue sections, accents switch to a light champagne and buttons turn white so both stay legible. */
+.on-sky {
+  --color-accent: #FCE3A8;
+  --color-accent-dark: #FFF1D2;
+  --color-line: #F6DDA5;
+  --color-button: #FFFFFF;
+  --color-button-hover: #E0F2FE;
+  --color-button-text: #0369A1;
 }
 
 @theme inline {

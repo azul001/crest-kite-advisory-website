@@ -13,6 +13,18 @@ const carlito = Carlito({
   display: "swap",
 });
 
+// Dev only: the Urban VPN extension stamps these attributes on every element before React hydrates,
+// flooding the console with false hydration-mismatch errors. Strip them until hydration is over.
+const EXTENSION_ATTRS = ["bis_skin_checked", "bis_register"];
+const STRIP_EXTENSION_ATTRS = `(() => {
+  const names = ${JSON.stringify(EXTENSION_ATTRS)};
+  const strip = (el) => names.forEach((n) => el.removeAttribute(n));
+  document.querySelectorAll(names.map((n) => "[" + n + "]").join(",")).forEach(strip);
+  const observer = new MutationObserver((records) => records.forEach((r) => strip(r.target)));
+  observer.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: names });
+  addEventListener("load", () => setTimeout(() => observer.disconnect(), 3000));
+})();`;
+
 export const metadata: Metadata = {
   title: "Crest Line Finance and Tax Consultants LLC | Tax, Audit & Accounting UAE",
   description:
@@ -50,6 +62,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // Browser extensions (e.g. Urban VPN) inject attributes into <html>/<body> before React hydrates.
     <html lang="en" className={carlito.variable} suppressHydrationWarning>
+      {process.env.NODE_ENV === "development" && (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: STRIP_EXTENSION_ATTRS }} />
+        </head>
+      )}
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <TopBar />
         <Navbar />

@@ -23,7 +23,7 @@ export default function About() {
 
       {/* Top banner */}
       <div
-        className="on-dark w-full py-3 overflow-hidden"
+        className="on-sky w-full py-3 overflow-hidden"
         style={{ backgroundColor: "var(--color-primary-deep)", borderBottom: "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)" }}
       >
         <div className="flex gap-12 animate-none whitespace-nowrap px-6 max-w-7xl mx-auto">
@@ -154,10 +154,10 @@ export default function About() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             {/* Main visual */}
-            <div className="on-dark relative overflow-hidden rounded-sm"
+            <div className="on-sky relative overflow-hidden rounded-sm"
               style={{
                 height: 300,
-                background: "linear-gradient(145deg, #061F33 0%, #082F49 50%, #0C4A6E 100%)",
+                background: "linear-gradient(145deg, #0369A1 0%, #0284C7 55%, #0EA5E9 100%)",
                 border: "1px solid color-mix(in srgb, var(--color-line) 20%, transparent)",
               }}>
               {/* Pattern */}
@@ -168,9 +168,9 @@ export default function About() {
               {/* Centre emblem */}
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-5">
                 <svg viewBox="0 0 120 120" className="w-28 h-28">
-                  <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(212,175,112,0.3)" strokeWidth="1"/>
-                  <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(212,175,112,0.5)" strokeWidth="0.8"/>
-                  <circle cx="60" cy="60" r="33" fill="none" stroke="rgba(212,175,112,0.2)" strokeWidth="0.6"/>
+                  <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(252,227,168,0.3)" strokeWidth="1"/>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(252,227,168,0.5)" strokeWidth="0.8"/>
+                  <circle cx="60" cy="60" r="33" fill="none" stroke="rgba(252,227,168,0.2)" strokeWidth="0.6"/>
                   <LogoMark idPrefix="about-logo" x="20" y="27" width="80" height="67" />
                 </svg>
                 <div className="text-center px-6">
@@ -186,7 +186,7 @@ export default function About() {
             </div>
 
             {/* Compliance strip */}
-            <div className="on-dark p-5 rounded-sm"
+            <div className="on-sky p-5 rounded-sm"
               style={{
                 backgroundColor: "var(--color-primary-deep)",
                 border: "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)",
@@ -203,7 +203,7 @@ export default function About() {
                   "Economic Substance Regulations Compliant",
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-2 text-xs"
-                    style={{ color: "rgba(247,249,252,0.65)" }}>
+                    style={{ color: "rgba(247,249,252,0.90)" }}>
                     <span style={{ color: "#6ee7b7", fontSize: 10 }}>✓</span>
                     {item}
                   </div>

@@ -93,7 +93,7 @@ export default function Logo({ variant, idPrefix }: { variant: "light" | "dark";
       <span className="flex flex-col text-left leading-none" style={{ fontFamily: "var(--font-inter)" }}>
         <span className="text-[20px] font-extrabold tracking-tight transition-colors">
           <span style={{ color: onDark ? "#FFFFFF" : NAVY }}>CREST</span>
-          <span style={{ color: onDark ? "#38BDF8" : BLUE }}> LINE</span>
+          <span style={{ color: onDark ? "#BAE6FD" : BLUE }}> LINE</span>
         </span>
         <span
           className="text-[11px] mt-1 whitespace-nowrap transition-colors"

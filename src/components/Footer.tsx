@@ -4,7 +4,7 @@ import Logo from "@/components/Logo";
 
 export default function Footer() {
   return (
-    <footer className="on-dark" style={{ backgroundColor: "#082F49" }}>
+    <footer className="on-sky" style={{ backgroundColor: "#0369A1" }}>
       {/* Gold top border */}
       <div className="w-full h-px" style={{ background: "linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-line) 60%, transparent) 30%, color-mix(in srgb, var(--color-line) 60%, transparent) 70%, transparent 100%)" }} />
 
@@ -18,7 +18,7 @@ export default function Footer() {
               <Logo variant="dark" idPrefix="footer-logo" />
             </div>
             <p className="text-xs leading-relaxed mb-6"
-              style={{ color: "rgba(247,249,252,0.55)" }}>
+              style={{ color: "rgba(247,249,252,0.80)" }}>
               Strategic financial advisory, tax, audit and accounting solutions
               supporting business confidence and sustainable growth across the UAE,
               GCC and international markets.
@@ -84,7 +84,7 @@ export default function Footer() {
                 // { city: "Singapore", country: "Singapore" },
               ].map((loc) => (
                 <li key={loc.city} className="flex flex-col">
-                  <span className="text-xs font-medium" style={{ color: "rgba(247,249,252,0.75)" }}>
+                  <span className="text-xs font-medium" style={{ color: "rgba(247,249,252,0.92)" }}>
                     {loc.city}
                   </span>
                   <span className="text-xs" style={{ color: "rgba(247,249,252,0.4)" }}>
@@ -131,7 +131,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
           style={{ borderTop: "1px solid color-mix(in srgb, var(--color-line) 12%, transparent)" }}>
-          <p className="text-xs" style={{ color: "rgba(247,249,252,0.35)" }}>
+          <p className="text-xs" style={{ color: "rgba(247,249,252,0.60)" }}>
             © 2026 {COMPANY.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap gap-5 justify-center">

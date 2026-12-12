@@ -17,12 +17,12 @@ function SkylineSketch() {
     <svg viewBox="0 0 300 80" className="w-full h-auto" aria-hidden="true">
       {towers.map(([x, top, w]) => (
         <rect key={x} x={x} y={top} width={w} height={80 - top}
-          fill="rgba(212,175,112,0.16)" stroke="rgba(212,175,112,0.4)" strokeWidth="0.8" />
+          fill="rgba(252,227,168,0.16)" stroke="rgba(252,227,168,0.4)" strokeWidth="0.8" />
       ))}
       {/* Burj Khalifa */}
       <polygon points="138,80 138,34 142,34 142,20 145,20 147,0 149,20 152,20 152,34 156,34 156,80"
-        fill="rgba(212,175,112,0.28)" stroke="rgba(212,175,112,0.6)" strokeWidth="0.8" />
-      <line x1="0" y1="79.5" x2="300" y2="79.5" stroke="rgba(212,175,112,0.5)" strokeWidth="1" />
+        fill="rgba(252,227,168,0.28)" stroke="rgba(252,227,168,0.6)" strokeWidth="0.8" />
+      <line x1="0" y1="79.5" x2="300" y2="79.5" stroke="rgba(252,227,168,0.5)" strokeWidth="1" />
     </svg>
   );
 }
@@ -39,7 +39,7 @@ export default function GlobalPresence() {
 
       {/* Dark header band */}
       <div
-        className="on-dark w-full py-16"
+        className="on-sky w-full py-16"
         style={{
           background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 60%, var(--color-primary-deep) 100%)",
         }}
@@ -64,7 +64,7 @@ export default function GlobalPresence() {
             </motion.div>
             <motion.p
               className="text-base leading-relaxed"
-              style={{ color: "rgba(247,249,252,0.72)" }}
+              style={{ color: "rgba(247,249,252,0.92)" }}
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -92,8 +92,8 @@ export default function GlobalPresence() {
         >
           {/* Left: city panel */}
           <div
-            className="on-dark md:col-span-2 relative p-8 md:p-10 flex flex-col justify-between gap-10 overflow-hidden"
-            style={{ background: "linear-gradient(150deg, #061F33 0%, #082F49 55%, #0C4A6E 100%)" }}
+            className="on-sky md:col-span-2 relative p-8 md:p-10 flex flex-col justify-between gap-10 overflow-hidden"
+            style={{ background: "linear-gradient(150deg, #0369A1 0%, #0284C7 55%, #0EA5E9 100%)" }}
           >
             <div className="absolute inset-0 opacity-[0.07] pointer-events-none"
               style={{
@@ -112,7 +112,7 @@ export default function GlobalPresence() {
               <h3 className="font-playfair text-5xl font-bold leading-none mb-3" style={{ color: "var(--color-ivory)" }}>
                 Dubai
               </h3>
-              <p className="text-sm" style={{ color: "rgba(247,249,252,0.65)" }}>
+              <p className="text-sm" style={{ color: "rgba(247,249,252,0.90)" }}>
                 United Arab Emirates
               </p>
               <div className="w-12 h-0.5 mt-6" style={{ backgroundColor: "var(--color-line)" }} />
@@ -155,7 +155,7 @@ export default function GlobalPresence() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 text-xs font-medium tracking-widest font-cinzel transition-opacity hover:opacity-90"
-                style={{ backgroundColor: "var(--color-button)", color: "#FFFFFF" }}
+                style={{ backgroundColor: "var(--color-button)", color: "var(--color-button-text)" }}
               >
                 GET DIRECTIONS <ArrowUpRight size={14} />
               </a>
