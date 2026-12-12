@@ -30,17 +30,17 @@ export default function TopBar() {
       style={{ backgroundColor: "var(--color-primary-deep)", color: "var(--color-accent)" }}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        <span className="whitespace-nowrap" style={{ color: "var(--color-ivory)" }}>
+        <span className="whitespace-nowrap" style={{ color: "color-mix(in srgb, var(--sky-ink) 85%, transparent)" }}>
           Office: {COMPANY.address}
         </span>
         <span className="hidden md:flex items-center gap-3 tracking-wide font-cinzel">
           <span>UAE Corporate Tax Registered</span>
-          <span style={{ color: "var(--color-accent)" }}>|</span>
+          <span style={{ color: "var(--color-line)" }}>|</span>
           <span>VAT Registered</span>
-          <span style={{ color: "var(--color-accent)" }}>|</span>
+          <span style={{ color: "var(--color-line)" }}>|</span>
           <span>IFRS Compliant</span>
         </span>
-        <span className="whitespace-nowrap" style={{ color: "var(--color-ivory)" }}>
+        <span className="whitespace-nowrap" style={{ color: "color-mix(in srgb, var(--sky-ink) 85%, transparent)" }}>
           {timeStr}
         </span>
       </div>

@@ -51,7 +51,7 @@ export default function Advantage() {
   return (
     <section id="advantage" className="w-full" style={{ backgroundColor: "var(--color-ivory)" }}>
 
-      {/* Dark header band */}
+      {/* Light-blue header band */}
       <div
         className="on-sky w-full py-16"
         style={{
@@ -71,14 +71,14 @@ export default function Advantage() {
                 THE FIRM ADVANTAGE
               </p>
               <h2 className="font-playfair text-4xl md:text-5xl font-bold leading-tight"
-                style={{ color: "var(--color-ivory)" }}>
+                style={{ color: "var(--sky-ink)" }}>
                 Why Discerning Enterprises{" "}
                 <span style={{ color: "var(--color-accent)" }}>Choose Us</span>
               </h2>
             </motion.div>
             <motion.p
               className="text-base leading-relaxed"
-              style={{ color: "rgba(247,249,252,0.92)" }}
+              style={{ color: "color-mix(in srgb, var(--sky-ink) 92%, transparent)" }}
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -113,7 +113,7 @@ export default function Advantage() {
               {/* Top row */}
               <div className="flex items-start justify-between">
                 <span className="font-playfair text-5xl font-bold leading-none"
-                  style={{ color: "rgba(2,132,199,0.08)" }}>
+                  style={{ color: "color-mix(in srgb, var(--color-accent) 8%, transparent)" }}>
                   {adv.num}
                 </span>
                 <div className="w-6 h-0.5 mt-3 transition-all duration-300 group-hover:w-12"
@@ -146,7 +146,7 @@ export default function Advantage() {
       <div className="on-sky"
         style={{
           backgroundColor: "var(--color-primary-deep)",
-          borderTop: "1px solid color-mix(in srgb, var(--color-line) 12%, transparent)",
+          borderTop: "1px solid color-mix(in srgb, var(--color-line) 35%, transparent)",
         }}
       >
         <motion.div
@@ -163,7 +163,7 @@ export default function Advantage() {
                 {item}
               </span>
               {i < PRACTICE_STRIP.length - 1 && (
-                <span style={{ color: "color-mix(in srgb, var(--color-line) 30%, transparent)", fontSize: 8 }}>◆</span>
+                <span style={{ color: "color-mix(in srgb, var(--color-line) 75%, transparent)", fontSize: 8 }}>◆</span>
               )}
             </span>
           ))}

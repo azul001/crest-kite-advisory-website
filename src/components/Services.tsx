@@ -222,7 +222,7 @@ export default function Services() {
           </motion.p>
           <motion.h2
             className="font-playfair text-4xl md:text-5xl xl:text-6xl font-bold leading-tight max-w-3xl mb-6"
-            style={{ color: "var(--color-ivory)" }}
+            style={{ color: "var(--sky-ink)" }}
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
@@ -328,7 +328,7 @@ export default function Services() {
               UAE CORPORATE TAX — LAW NO. 47 &amp; FREE ZONE MATRIX
             </p>
             <h3 className="font-playfair text-2xl md:text-3xl font-bold"
-              style={{ color: "var(--color-ivory)" }}>
+              style={{ color: "var(--sky-ink)" }}>
               Free Zone Corporate Tax Quick Reference
             </h3>
           </motion.div>
@@ -339,7 +339,7 @@ export default function Services() {
                 <tr style={{ backgroundColor: "var(--color-primary)" }}>
                   {["Free Zone / Entity", "Category", "CT Rate", "VAT Treatment", "ESR Required", "QFZP Eligible"].map(h => (
                     <th key={h} className="px-4 py-3 text-left font-cinzel text-xs tracking-wider"
-                      style={{ color: "var(--color-accent)", borderBottom: "2px solid color-mix(in srgb, var(--color-line) 30%, transparent)" }}>
+                      style={{ color: "var(--color-accent)", borderBottom: "2px solid color-mix(in srgb, var(--color-line) 60%, transparent)" }}>
                       {h}
                     </th>
                   ))}
@@ -354,22 +354,22 @@ export default function Services() {
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.08 }}
                     style={{
-                      backgroundColor: i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.06)",
-                      borderBottom: "1px solid color-mix(in srgb, var(--color-line) 10%, transparent)",
+                      backgroundColor: i % 2 === 0 ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.55)",
+                      borderBottom: "1px solid color-mix(in srgb, var(--color-line) 30%, transparent)",
                     }}
                   >
                     <td className="px-4 py-3 font-medium font-playfair"
-                      style={{ color: "var(--color-ivory)" }}>{row.zone}</td>
+                      style={{ color: "var(--sky-ink)" }}>{row.zone}</td>
                     <td className="px-4 py-3 text-xs" style={{ color: "var(--color-muted-grey)" }}>{row.type}</td>
                     <td className="px-4 py-3 font-medium text-xs"
-                      style={{ color: row.eligible ? "#6ee7b7" : "#fca5a5" }}>{row.ct}</td>
+                      style={{ color: row.eligible ? "#065F46" : "#991B1B" }}>{row.ct}</td>
                     <td className="px-4 py-3 text-xs" style={{ color: "var(--color-muted-grey)" }}>{row.vat}</td>
                     <td className="px-4 py-3 text-xs" style={{ color: "var(--color-muted-grey)" }}>{row.esrReq}</td>
                     <td className="px-4 py-3">
                       <span className="text-xs px-2 py-0.5 rounded-full font-cinzel"
                         style={{
-                          backgroundColor: row.eligible ? "rgba(110,231,183,0.12)" : "rgba(252,165,165,0.12)",
-                          color: row.eligible ? "#6ee7b7" : "#fca5a5",
+                          backgroundColor: row.eligible ? "rgba(4,120,87,0.12)" : "rgba(185,28,28,0.1)",
+                          color: row.eligible ? "#065F46" : "#991B1B",
                         }}>
                         {row.eligible ? "YES" : "NO"}
                       </span>
@@ -406,10 +406,10 @@ export default function Services() {
                 NEED PROFESSIONAL TAX SUPPORT?
               </p>
               <h3 className="font-playfair text-2xl md:text-3xl font-bold leading-snug mb-4"
-                style={{ color: "var(--color-ivory)" }}>
+                style={{ color: "var(--sky-ink)" }}>
                 Let Our Specialists Handle Your UAE Tax Obligations
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: "rgba(247,249,252,0.7)" }}>
+              <p className="text-sm leading-relaxed" style={{ color: "color-mix(in srgb, var(--sky-ink) 78%, transparent)" }}>
                 From corporate tax registration to FTA audit defence — Crest Line delivers
                 precision, speed and strategic value across every engagement.
               </p>
@@ -424,21 +424,25 @@ export default function Services() {
             >
               <button
                 onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
-                className="px-8 py-4 text-xs font-cinzel tracking-widest transition-all duration-200 hover:opacity-90"
+                className="px-8 py-4 text-xs font-cinzel tracking-widest transition-all duration-200"
                 style={{
                   backgroundColor: "var(--color-button)",
                   color: "var(--color-button-text)",
                 }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-button-hover)")}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-button)")}
               >
                 SCHEDULE A STRATEGY SESSION →
               </button>
               <button
                 onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
-                className="px-8 py-4 text-xs font-cinzel tracking-widest border transition-all duration-200 hover:bg-white/10"
+                className="px-8 py-4 text-xs font-cinzel tracking-widest border transition-all duration-200"
                 style={{
-                  borderColor: "color-mix(in srgb, var(--color-line) 50%, transparent)",
-                  color: "var(--color-ivory)",
+                  borderColor: "var(--color-button)",
+                  color: "var(--color-button)",
                 }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--color-button) 8%, transparent)")}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
               >
                 CONTACT OUR TEAM
               </button>

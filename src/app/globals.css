@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #0284C7;        /* Sky Blue: header bands, feature sections */
-  --color-primary-deep: #0369A1;   /* top bar, navbar, footer, strips */
-  --color-primary-light: #0EA5E9;
-  --color-ivory: #F5FAFF;
-  --color-cream: #E7F4FD;
+  --color-primary: #D3E6FF;        /* Light Blue (brand surface): hero, header bands, feature sections */
+  --color-primary-deep: #C2DBFB;   /* a step deeper: top bar, navbar, footer, strips */
+  --color-primary-light: #E6F1FF;  /* a step lighter: gradient highlights */
+  --color-ivory: #F8FAFC;          /* Off-white: page background */
+  --color-cream: #F1F5F9;          /* alternate light sections */
   --color-white: #FFFFFF;
-  --color-accent: #0284C7;         /* Primary Blue: icons, highlights */
-  --color-accent-dark: #0369A1;
-  --color-line: #D4AF70;           /* Champagne Gold: premium accents, decorative lines */
-  --color-button: #0369A1;         /* Deep Blue: buttons */
-  --color-button-hover: #0284C7;
+  --color-accent: #1D4ED8;         /* Royal Blue: icons, eyebrow labels, emphasis */
+  --color-accent-dark: #1E40AF;
+  --color-line: #F59E0B;           /* Amber: highlight marks, decorative lines (not for small text: 2:1 on white) */
+  --color-button: #1D4ED8;         /* Royal Blue: main buttons */
+  --color-button-hover: #1E40AF;
   --color-button-text: #FFFFFF;
-  --color-dark-slate: #082F49;
-  --color-muted-grey: #4F6578;
-  --color-sky-blue: #0284C7;
+  --color-dark-slate: #0F172A;     /* Navy: text */
+  --color-muted-grey: #475569;
+  --color-sky-blue: #1D4ED8;
 
   /* Headings, small-caps labels and body text all use Carlito (loaded via next/font in layout.tsx). */
   --font-playfair: var(--font-carlito), Calibri, sans-serif;
@@ -23,15 +23,17 @@
   --font-inter: var(--font-carlito), Calibri, sans-serif;
 }
 
-/* On sky-blue sections, accents switch to a light champagne, secondary text turns light and buttons turn white. */
+/* Text colour on the light-blue sections. Every heading/body colour inside .on-sky derives from it
+   (directly, or as color-mix(in srgb, var(--sky-ink) N%, transparent) for softer text). */
+:root {
+  --sky-ink: #0F172A; /* Navy */
+}
+
+/* On light-blue sections: the Royal Blue accent (4.7:1 on #C2DBFB) and Royal Blue buttons work unchanged;
+   only the darker accent shade and secondary text go one step deeper for extra contrast on #D3E6FF. */
 .on-sky {
-  --color-accent: #FCE3A8;
-  --color-accent-dark: #FFF1D2;
-  --color-line: #F6DDA5;
-  --color-button: #FFFFFF;
-  --color-button-hover: #E0F2FE;
-  --color-button-text: #0369A1;
-  --color-muted-grey: rgba(247, 249, 252, 0.8);
+  --color-accent-dark: #1E3A8A;
+  --color-muted-grey: #334155;
 }
 
 @theme inline {

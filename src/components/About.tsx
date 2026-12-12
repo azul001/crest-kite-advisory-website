@@ -30,7 +30,7 @@ export default function About() {
           {["Corporate Tax Advisory", "VAT Compliance", "Statutory Audit", "Transfer Pricing", "IFRS Reporting", "Virtual CFO"].map((item) => (
             <span key={item} className="text-xs font-cinzel tracking-widest inline-flex items-center gap-3"
               style={{ color: "var(--color-accent)" }}>
-              <span style={{ color: "color-mix(in srgb, var(--color-line) 40%, transparent)" }}>◆</span> {item}
+              <span style={{ color: "color-mix(in srgb, var(--color-line) 70%, transparent)" }}>◆</span> {item}
             </span>
           ))}
         </div>
@@ -125,7 +125,7 @@ export default function About() {
               >
                 <div className="flex items-start gap-4">
                   <span className="font-playfair text-3xl font-bold leading-none shrink-0"
-                    style={{ color: "rgba(2,132,199,0.1)" }}>
+                    style={{ color: "color-mix(in srgb, var(--color-accent) 10%, transparent)" }}>
                     {p.num}
                   </span>
                   <div>
@@ -157,7 +157,7 @@ export default function About() {
             <div className="on-sky relative overflow-hidden rounded-sm"
               style={{
                 height: 300,
-                background: "linear-gradient(145deg, #0369A1 0%, #0284C7 55%, #0EA5E9 100%)",
+                background: "linear-gradient(145deg, var(--color-primary-deep) 0%, var(--color-primary) 55%, var(--color-primary-light) 100%)",
                 border: "1px solid color-mix(in srgb, var(--color-line) 20%, transparent)",
               }}>
               {/* Pattern */}
@@ -168,9 +168,10 @@ export default function About() {
               {/* Centre emblem */}
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-5">
                 <svg viewBox="0 0 120 120" className="w-28 h-28">
-                  <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(252,227,168,0.3)" strokeWidth="1"/>
-                  <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(252,227,168,0.5)" strokeWidth="0.8"/>
-                  <circle cx="60" cy="60" r="33" fill="none" stroke="rgba(252,227,168,0.2)" strokeWidth="0.6"/>
+                  {/* Rings in the theme's line colour (style props: SVG attributes cannot read CSS variables) */}
+                  <circle cx="60" cy="60" r="55" fill="none" strokeWidth="1" style={{ stroke: "color-mix(in srgb, var(--color-line) 45%, transparent)" }}/>
+                  <circle cx="60" cy="60" r="44" fill="none" strokeWidth="0.8" style={{ stroke: "color-mix(in srgb, var(--color-line) 65%, transparent)" }}/>
+                  <circle cx="60" cy="60" r="33" fill="none" strokeWidth="0.6" style={{ stroke: "color-mix(in srgb, var(--color-line) 35%, transparent)" }}/>
                   <LogoMark idPrefix="about-logo" x="20" y="27" width="80" height="67" />
                 </svg>
                 <div className="text-center px-6">
@@ -178,7 +179,7 @@ export default function About() {
                     style={{ color: "var(--color-accent)" }}>
                     CREST LINE
                   </p>
-                  <p className="text-xs" style={{ color: "rgba(247,249,252,0.5)" }}>
+                  <p className="text-xs" style={{ color: "color-mix(in srgb, var(--sky-ink) 72%, transparent)" }}>
                     Tax · Audit · Accounting
                   </p>
                 </div>
@@ -203,8 +204,8 @@ export default function About() {
                   "Economic Substance Regulations Compliant",
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-2 text-xs"
-                    style={{ color: "rgba(247,249,252,0.90)" }}>
-                    <span style={{ color: "#6ee7b7", fontSize: 10 }}>✓</span>
+                    style={{ color: "color-mix(in srgb, var(--sky-ink) 92%, transparent)" }}>
+                    <span style={{ color: "#047857", fontSize: 10 }}>✓</span>
                     {item}
                   </div>
                 ))}

@@ -8,6 +8,8 @@ const DIRECTIONS_URL = `https://www.google.com/maps/search/?api=1&query=${encode
   "The Exchange Tower, Business Bay, Dubai"
 )}`;
 
+/** Line-art skyline for the light-blue city panel. Colours come from the theme tokens (accent towers,
+    line-colour ground line) via style props, since SVG presentation attributes cannot read CSS variables. */
 function SkylineSketch() {
   const towers = [
     [10, 50, 18], [32, 38, 16], [52, 46, 20], [76, 30, 14], [94, 42, 18], [116, 22, 14],
@@ -16,13 +18,15 @@ function SkylineSketch() {
   return (
     <svg viewBox="0 0 300 80" className="w-full h-auto" aria-hidden="true">
       {towers.map(([x, top, w]) => (
-        <rect key={x} x={x} y={top} width={w} height={80 - top}
-          fill="rgba(252,227,168,0.16)" stroke="rgba(252,227,168,0.4)" strokeWidth="0.8" />
+        <rect key={x} x={x} y={top} width={w} height={80 - top} strokeWidth="0.8"
+          style={{ fill: "color-mix(in srgb, var(--color-accent) 24%, transparent)", stroke: "color-mix(in srgb, var(--color-accent) 50%, transparent)" }} />
       ))}
       {/* Burj Khalifa */}
       <polygon points="138,80 138,34 142,34 142,20 145,20 147,0 149,20 152,20 152,34 156,34 156,80"
-        fill="rgba(252,227,168,0.28)" stroke="rgba(252,227,168,0.6)" strokeWidth="0.8" />
-      <line x1="0" y1="79.5" x2="300" y2="79.5" stroke="rgba(252,227,168,0.5)" strokeWidth="1" />
+        strokeWidth="0.8"
+        style={{ fill: "color-mix(in srgb, var(--color-accent) 36%, transparent)", stroke: "color-mix(in srgb, var(--color-accent) 70%, transparent)" }} />
+      <line x1="0" y1="79.5" x2="300" y2="79.5" strokeWidth="1"
+        style={{ stroke: "color-mix(in srgb, var(--color-line) 75%, transparent)" }} />
     </svg>
   );
 }
@@ -37,7 +41,7 @@ export default function GlobalPresence() {
   return (
     <section id="presence" className="w-full" style={{ backgroundColor: "var(--color-ivory)" }}>
 
-      {/* Dark header band */}
+      {/* Light-blue header band */}
       <div
         className="on-sky w-full py-16"
         style={{
@@ -57,14 +61,14 @@ export default function GlobalPresence() {
                 OUR OFFICE
               </p>
               <h2 className="font-playfair text-4xl md:text-5xl font-bold leading-tight"
-                style={{ color: "var(--color-ivory)" }}>
+                style={{ color: "var(--sky-ink)" }}>
                 Headquartered in Dubai,{" "}
                 <span style={{ color: "var(--color-accent)" }}>Serving the UAE &amp; Beyond</span>
               </h2>
             </motion.div>
             <motion.p
               className="text-base leading-relaxed"
-              style={{ color: "rgba(247,249,252,0.92)" }}
+              style={{ color: "color-mix(in srgb, var(--sky-ink) 92%, transparent)" }}
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -93,7 +97,7 @@ export default function GlobalPresence() {
           {/* Left: city panel */}
           <div
             className="on-sky md:col-span-2 relative p-8 md:p-10 flex flex-col justify-between gap-10 overflow-hidden"
-            style={{ background: "linear-gradient(150deg, #0369A1 0%, #0284C7 55%, #0EA5E9 100%)" }}
+            style={{ background: "linear-gradient(150deg, var(--color-primary-deep) 0%, var(--color-primary) 55%, var(--color-primary-light) 100%)" }}
           >
             <div className="absolute inset-0 opacity-[0.07] pointer-events-none"
               style={{
@@ -109,10 +113,10 @@ export default function GlobalPresence() {
                   HEAD OFFICE
                 </span>
               </div>
-              <h3 className="font-playfair text-5xl font-bold leading-none mb-3" style={{ color: "var(--color-ivory)" }}>
+              <h3 className="font-playfair text-5xl font-bold leading-none mb-3" style={{ color: "var(--sky-ink)" }}>
                 Dubai
               </h3>
-              <p className="text-sm" style={{ color: "rgba(247,249,252,0.90)" }}>
+              <p className="text-sm" style={{ color: "color-mix(in srgb, var(--sky-ink) 92%, transparent)" }}>
                 United Arab Emirates
               </p>
               <div className="w-12 h-0.5 mt-6" style={{ backgroundColor: "var(--color-line)" }} />
@@ -154,15 +158,19 @@ export default function GlobalPresence() {
                 href={DIRECTIONS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 text-xs font-medium tracking-widest font-cinzel transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-2 px-6 py-3 text-xs font-medium tracking-widest font-cinzel transition-colors"
                 style={{ backgroundColor: "var(--color-button)", color: "var(--color-button-text)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-button-hover)")}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-button)")}
               >
                 GET DIRECTIONS <ArrowUpRight size={14} />
               </a>
               <button
                 onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
-                className="px-6 py-3 text-xs font-medium tracking-widest font-cinzel border transition-colors hover:bg-[rgba(8,47,73,0.05)]"
+                className="px-6 py-3 text-xs font-medium tracking-widest font-cinzel border transition-colors"
                 style={{ borderColor: "var(--color-button)", color: "var(--color-button)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--color-button) 8%, transparent)")}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
               >
                 BOOK A CONSULTATION
               </button>

@@ -4,28 +4,20 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 import { METRICS } from "@/lib/data";
 
-// Inside the hero's .on-sky scope the accent is a light champagne that stays legible on sky blue.
+// Inside the hero's .on-sky scope the accent is Royal Blue (#1D4ED8), legible on the light-blue sky;
+// headings use Navy (--sky-ink) and softer text is a translucent mix of it.
 const ACCENT = "var(--color-accent)";
-const IVORY = "var(--color-ivory)";
+const INK = "var(--sky-ink)";
+const INK_SOFT = "color-mix(in srgb, var(--sky-ink) 85%, transparent)";
 
-const HERO_BG = [
-  "radial-gradient(ellipse 55% 45% at 78% 88%, rgba(125,211,252,0.45) 0%, rgba(125,211,252,0) 70%)",
-  "radial-gradient(ellipse 45% 40% at 8% 100%, rgba(56,189,248,0.35) 0%, rgba(56,189,248,0) 70%)",
-  "linear-gradient(160deg, #0369A1 0%, #0284C7 45%, #0EA5E9 100%)",
-].join(", ");
+// Flat brand light blue (#D3E6FF) — no sky effects.
+const HERO_BG = "var(--color-primary)";
 
 const HERO_CSS = `
-@keyframes hero-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
-@keyframes hero-flicker { 0%, 80%, 100% { opacity: 1; } 84%, 88% { opacity: 0.2; } 92% { opacity: 0.75; } }
 @keyframes hero-drift { from { transform: translate3d(-1.2%, 0, 0); } to { transform: translate3d(1.2%, -6px, 0); } }
-.hero-tw0 { animation: hero-twinkle 3.4s ease-in-out infinite; }
-.hero-tw1 { animation: hero-twinkle 4.8s ease-in-out 1.2s infinite; }
-.hero-tw2 { animation: hero-twinkle 2.6s ease-in-out 0.5s infinite; }
-.hero-fl0 { animation: hero-flicker 5.8s linear infinite; }
-.hero-fl1 { animation: hero-flicker 7.4s linear 2.1s infinite; }
 .hero-waves { animation: hero-drift 22s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-tw0, .hero-tw1, .hero-tw2, .hero-fl0, .hero-fl1, .hero-waves { animation: none; }
+  .hero-waves { animation: none; }
 }
 `;
 
@@ -78,7 +70,7 @@ function MetricCounter({ metric, start }: { metric: (typeof METRICS)[number]; st
           {metric.suffix}
         </span>
       </div>
-      <div className="text-xs sm:text-sm mt-2 sm:whitespace-nowrap" style={{ color: "rgba(255,255,255,0.85)" }}>
+      <div className="text-xs sm:text-sm mt-2 sm:whitespace-nowrap" style={{ color: INK_SOFT }}>
         {metric.label}
       </div>
     </div>
@@ -87,62 +79,7 @@ function MetricCounter({ metric, start }: { metric: (typeof METRICS)[number]; st
 
 /* ─── Sky ─── */
 
-const starRand = seeded(20261202);
-const STARS = Array.from({ length: 90 }, (_, i) => ({
-  x: r1(starRand() * 1440),
-  y: r1(starRand() * starRand() * 620),
-  r: r1(0.45 + starRand() * 0.8),
-  o: r1(0.3 + starRand() * 0.6),
-  gold: i % 7 === 0,
-  cls: i % 4 === 0 ? `hero-tw${i % 3}` : undefined,
-}));
-
-const BRIGHT_STARS = [
-  { x: 1232, y: 186 },
-  { x: 742, y: 96 },
-  { x: 1066, y: 58 },
-  { x: 1376, y: 318 },
-];
-
-function Stars() {
-  return (
-    <motion.svg
-      aria-hidden
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      viewBox="0 0 1440 800"
-      preserveAspectRatio="xMidYMin slice"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 2, delay: 0.2 }}
-    >
-      <defs>
-        <radialGradient id="hero-star-glow">
-          <stop offset="0" stopColor="#F5DFAE" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#F5DFAE" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      {STARS.map((s, i) => (
-        <circle
-          key={i}
-          cx={s.x}
-          cy={s.y}
-          r={s.r}
-          fill={s.gold ? "#E6C68E" : "#F2F7FC"}
-          fillOpacity={s.o * 0.55}
-          className={s.cls}
-        />
-      ))}
-      {BRIGHT_STARS.map((s, i) => (
-        <g key={i} className={`hero-tw${i % 3}`}>
-          <circle cx={s.x} cy={s.y} r={7} fill="url(#hero-star-glow)" opacity={0.35} />
-          <circle cx={s.x} cy={s.y} r={1.5} fill="#FBEFD3" fillOpacity={0.7} />
-        </g>
-      ))}
-    </motion.svg>
-  );
-}
-
-/* ─── Flowing gold lines ─── */
+/* ─── Flowing royal-blue and amber lines ─── */
 
 const WAVES = [
   { d: "M-40 292 C 140 252, 310 244, 500 292 S 860 392, 1120 378 S 1390 308, 1480 296", w: 1, o: 0.55 },
@@ -163,10 +100,10 @@ function Waves() {
     >
       <defs>
         <linearGradient id="hero-wave-stroke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1440" y2="0">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset="0.12" stopColor="#FFFFFF" stopOpacity="0.8" />
-          <stop offset="0.55" stopColor="#FCE3A8" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.2" />
+          <stop offset="0" stopColor="#1D4ED8" stopOpacity="0" />
+          <stop offset="0.12" stopColor="#1D4ED8" stopOpacity="0.45" />
+          <stop offset="0.55" stopColor="#F59E0B" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#1D4ED8" stopOpacity="0.3" />
         </linearGradient>
         <filter id="hero-wave-blur" x="-10%" y="-60%" width="120%" height="220%">
           <feGaussianBlur stdDeviation="9" />
@@ -175,9 +112,9 @@ function Waves() {
       <motion.path
         d={WAVES[1].d}
         fill="none"
-        stroke="#E0F2FE"
+        stroke="#FFFFFF"
         strokeWidth={26}
-        strokeOpacity={0.22}
+        strokeOpacity={0.6}
         filter="url(#hero-wave-blur)"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -254,7 +191,7 @@ const BURJ_TIERS = [
 
 const winRand = seeded(1983);
 const BACK_WINDOWS = BACK.flatMap((b) => {
-  const out: { x: number; y: number; o: number; cls?: string }[] = [];
+  const out: { x: number; y: number; o: number }[] = [];
   const cols = Math.max(1, Math.floor((b.w - 4) / 5));
   const rows = Math.max(1, Math.floor((HORIZON - b.top - 6) / 7));
   for (let c = 0; c < cols; c++) {
@@ -264,7 +201,6 @@ const BACK_WINDOWS = BACK.flatMap((b) => {
           x: b.x + 3 + c * 5,
           y: b.top + 5 + row * 7,
           o: r1(0.45 + winRand() * 0.5),
-          cls: winRand() < 0.12 ? `hero-fl${(c + row) % 2}` : undefined,
         });
       }
     }
@@ -278,7 +214,6 @@ const SHORE_LIGHTS = Array.from({ length: 46 }, (_, i) => ({
   y: r1(622 + lightRand() * 5),
   r: r1(0.6 + lightRand() * 0.9),
   blue: i % 5 === 0,
-  cls: i % 6 === 0 ? `hero-fl${i % 2}` : undefined,
 }));
 
 const STREAKS = [
@@ -297,10 +232,10 @@ function GoldBuilding({ b }: { b: Bldg }) {
   return (
     <g>
       {b.crown === "step" && (
-        <rect x={b.x + b.w * 0.22} y={b.top - 10} width={b.w * 0.56} height={10} fill="#EBD3A0" />
+        <rect x={b.x + b.w * 0.22} y={b.top - 10} width={b.w * 0.56} height={10} fill="#E2C48A" />
       )}
       {b.crown === "antenna" && (
-        <line x1={b.x + b.w / 2} y1={b.top - 20} x2={b.x + b.w / 2} y2={b.top} stroke="#E1C48B" strokeWidth={1.2} />
+        <line x1={b.x + b.w / 2} y1={b.top - 20} x2={b.x + b.w / 2} y2={b.top} stroke="#B08A4A" strokeWidth={1.2} />
       )}
       <polygon points={`${b.x},${faceTop} ${b.x + b.w},${b.top} ${b.x + b.w},${HORIZON} ${b.x},${HORIZON}`} fill={face} />
       <polygon
@@ -319,11 +254,11 @@ function BackLayer() {
       {BACK.map((b) => (
         <g key={b.x}>
           <rect x={b.x} y={b.top} width={b.w} height={HORIZON - b.top} fill="url(#sk-back)" />
-          <rect x={b.x} y={b.top} width={b.w} height={1} fill="#BAE6FD" fillOpacity={0.45} />
+          <rect x={b.x} y={b.top} width={b.w} height={1} fill="#1D4ED8" fillOpacity={0.25} />
         </g>
       ))}
       {BACK_WINDOWS.map((w, i) => (
-        <rect key={i} x={w.x} y={w.y} width={1.6} height={1.8} fill="#F1D49A" fillOpacity={w.o} className={w.cls} />
+        <rect key={i} x={w.x} y={w.y} width={1.6} height={1.8} fill="#FFF8E6" fillOpacity={w.o} />
       ))}
     </>
   );
@@ -332,7 +267,6 @@ function BackLayer() {
 function Burj() {
   return (
     <g>
-      <ellipse cx={1430} cy={420} rx={62} ry={190} fill="url(#sk-halo)" />
       {BURJ_TIERS.map((t, i) => {
         const bottom = i === 0 ? HORIZON : BURJ_TIERS[i - 1].top;
         const shade = t.w * 0.42;
@@ -344,7 +278,7 @@ function Burj() {
         );
       })}
       <polygon points="1423.5,326 1436,326 1430.4,284" fill="url(#sk-burj)" />
-      <line x1={1430.4} y1={286} x2={1430.4} y2={264} stroke="#FBEFD3" strokeWidth={0.9} strokeOpacity={0.9} />
+      <line x1={1430.4} y1={286} x2={1430.4} y2={264} stroke="#B08A4A" strokeWidth={0.9} strokeOpacity={0.9} />
       <line x1={1427} y1={326} x2={1427} y2={HORIZON} stroke="#FFF6E3" strokeOpacity={0.35} strokeWidth={0.8} />
     </g>
   );
@@ -387,56 +321,57 @@ function Skyline() {
     >
       <svg viewBox="880 250 1103 530" className="block w-full h-auto">
         <defs>
+          {/* Champagne-gold towers whose bases melt into a medium-light blue haze above the water. */}
           <linearGradient id="sk-face" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#F4E2BA" />
-            <stop offset="0.35" stopColor="#DFC184" />
-            <stop offset="0.75" stopColor="#A98A55" />
-            <stop offset="1" stopColor="#2F79A8" />
+            <stop offset="0" stopColor="#F0DAA9" />
+            <stop offset="0.35" stopColor="#DCBC7E" />
+            <stop offset="0.66" stopColor="#CBAE76" />
+            <stop offset="0.86" stopColor="#B5CBE3" />
+            <stop offset="1" stopColor="#93BCE8" />
           </linearGradient>
           <linearGradient id="sk-face-dim" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#D9BF8C" />
-            <stop offset="0.5" stopColor="#A38656" />
-            <stop offset="1" stopColor="#2A6E9A" />
+            <stop offset="0" stopColor="#DEC391" />
+            <stop offset="0.55" stopColor="#C4A570" />
+            <stop offset="0.85" stopColor="#B0C7E2" />
+            <stop offset="1" stopColor="#8DB8E6" />
           </linearGradient>
           <linearGradient id="sk-side" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#9C7E4D" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#075985" stopOpacity="0.7" />
+            <stop offset="0" stopColor="#8F7246" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#3F82C0" stopOpacity="0.35" />
           </linearGradient>
           <linearGradient id="sk-burj" gradientUnits="userSpaceOnUse" x1="0" y1="284" x2="0" y2="628">
-            <stop offset="0" stopColor="#FFF1D2" />
-            <stop offset="0.4" stopColor="#E8CC92" />
-            <stop offset="0.8" stopColor="#B39260" />
-            <stop offset="1" stopColor="#2F79A8" />
+            <stop offset="0" stopColor="#F2DCAA" />
+            <stop offset="0.4" stopColor="#DFC086" />
+            <stop offset="0.72" stopColor="#CBAD76" />
+            <stop offset="0.9" stopColor="#B5CBE3" />
+            <stop offset="1" stopColor="#93BCE8" />
           </linearGradient>
           <linearGradient id="sk-burj-side" gradientUnits="userSpaceOnUse" x1="0" y1="284" x2="0" y2="628">
-            <stop offset="0" stopColor="#B39260" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#075985" stopOpacity="0.65" />
+            <stop offset="0" stopColor="#A2834F" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#3F82C0" stopOpacity="0.35" />
           </linearGradient>
+          {/* Distant towers in soft blues so they recede behind the gold front row. */}
           <linearGradient id="sk-back" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#3B93C6" />
-            <stop offset="1" stopColor="#0B6AA3" />
+            <stop offset="0" stopColor="#A9CBEF" />
+            <stop offset="1" stopColor="#7FAEE0" />
           </linearGradient>
           <pattern id="sk-lines" width="6" height="9" patternUnits="userSpaceOnUse">
             <rect x="5.2" width="0.6" height="9" fill="#5C4A2E" fillOpacity="0.18" />
             <rect y="8.4" width="6" height="0.4" fill="#5C4A2E" fillOpacity="0.08" />
           </pattern>
-          <radialGradient id="sk-halo">
-            <stop offset="0" stopColor="#F5DFAE" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#F5DFAE" stopOpacity="0" />
-          </radialGradient>
 
           {/* Water */}
           <linearGradient id="sk-ref" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#E3C487" stopOpacity="0.6" />
-            <stop offset="1" stopColor="#E3C487" stopOpacity="0" />
+            <stop offset="0" stopColor="#D2B176" stopOpacity="0.6" />
+            <stop offset="1" stopColor="#D2B176" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="sk-ref-dim" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#A98A55" stopOpacity="0.45" />
-            <stop offset="1" stopColor="#A98A55" stopOpacity="0" />
+            <stop offset="0" stopColor="#B4955E" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#B4955E" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="sk-streak" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#F7E3B5" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#F7E3B5" stopOpacity="0" />
+            <stop offset="0" stopColor="#D2B176" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#D2B176" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="sk-reflect-fade" gradientUnits="userSpaceOnUse" x1="0" y1="628" x2="0" y2="715">
             <stop offset="0" stopColor="#fff" stopOpacity="1" />
@@ -446,8 +381,8 @@ function Skyline() {
             <rect x="880" y="628" width="1103" height="152" fill="url(#sk-reflect-fade)" />
           </mask>
           <pattern id="sk-ripples" width="40" height="6.5" patternUnits="userSpaceOnUse">
-            <rect width="40" height="1.3" fill="#0369A1" fillOpacity="0.55" />
-            <rect y="3.4" width="40" height="0.6" fill="#0369A1" fillOpacity="0.3" />
+            <rect width="40" height="1.3" fill="#1D4ED8" fillOpacity="0.14" />
+            <rect y="3.4" width="40" height="0.6" fill="#1D4ED8" fillOpacity="0.09" />
           </pattern>
           <filter id="sk-water" x="-5%" y="-10%" width="110%" height="120%">
             <feGaussianBlur stdDeviation="2.5 0.6" />
@@ -455,9 +390,10 @@ function Skyline() {
 
           {/* Horizon */}
           <linearGradient id="sk-horizon" gradientUnits="userSpaceOnUse" x1="880" y1="0" x2="1983" y2="0">
-            <stop offset="0" stopColor="#F3DDA8" stopOpacity="0" />
-            <stop offset="0.18" stopColor="#F3DDA8" stopOpacity="0.75" />
-            <stop offset="1" stopColor="#F3DDA8" stopOpacity="0.95" />
+            <stop offset="0" stopColor="#F59E0B" stopOpacity="0" />
+            <stop offset="0.18" stopColor="#F59E0B" stopOpacity="0.75" />
+            <stop offset="0.6" stopColor="#F59E0B" stopOpacity="0.85" />
+            <stop offset="1" stopColor="#1D4ED8" stopOpacity="0.5" />
           </linearGradient>
           {/* A horizontal line has a zero-height bbox, so the glow filter needs an explicit user-space region. */}
           <filter id="sk-glow" filterUnits="userSpaceOnUse" x="860" y="600" width="1140" height="60">
@@ -483,7 +419,7 @@ function Skyline() {
             <g mask="url(#sk-reflect-mask)">
               <g filter="url(#sk-water)">
                 {BACK.map((b) => (
-                  <rect key={b.x} x={b.x} y={HORIZON + 1} width={b.w} height={(HORIZON - b.top) * 0.5} fill="#075985" fillOpacity={0.5} />
+                  <rect key={b.x} x={b.x} y={HORIZON + 1} width={b.w} height={(HORIZON - b.top) * 0.5} fill="#7FAEE0" fillOpacity={0.55} />
                 ))}
                 {[...FRONT_LEFT, ...FRONT_RIGHT].map((b) => (
                   <rect
@@ -526,10 +462,10 @@ function Skyline() {
 
           {/* Horizon line and shoreline lights */}
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: inView ? 1 : 0 }} transition={{ duration: 1.2, delay: 0.2 }}>
-            <line x1={880} y1={628.4} x2={1983} y2={628.4} stroke="#E0F2FE" strokeOpacity={0.45} strokeWidth={5} filter="url(#sk-glow)" />
+            <line x1={880} y1={628.4} x2={1983} y2={628.4} stroke="#FFFFFF" strokeOpacity={0.85} strokeWidth={5} filter="url(#sk-glow)" />
             <line x1={880} y1={628.4} x2={1983} y2={628.4} stroke="url(#sk-horizon)" strokeWidth={1.2} />
             {SHORE_LIGHTS.map((l, i) => (
-              <circle key={i} cx={l.x} cy={l.y} r={l.r} fill={l.blue ? "#FFFFFF" : "#FCE3A8"} className={l.cls} />
+              <circle key={i} cx={l.x} cy={l.y} r={l.r} fill={l.blue ? "#1D4ED8" : "#F59E0B"} />
             ))}
           </motion.g>
         </g>
@@ -572,7 +508,6 @@ export default function Hero() {
     <MotionConfig reducedMotion="user">
       <section id="home" ref={ref} className="on-sky relative w-full overflow-hidden" style={{ background: HERO_BG }}>
         <style>{HERO_CSS}</style>
-        <Stars />
         <Waves />
 
         {/* 97px = top bar + navbar, so on common laptop screens the whole hero fits above the fold. */}
@@ -585,7 +520,7 @@ export default function Hero() {
             <motion.h1
               variants={ITEM}
               className="font-playfair font-bold text-4xl sm:text-5xl lg:text-6xl xl:text-[length:clamp(3.5rem,7.6svh,4.25rem)] leading-[1.1] mb-7 max-w-[46rem]"
-              style={{ color: IVORY }}
+              style={{ color: INK }}
             >
               Where Financial Expertise Meets Business{" "}
               <span style={{ color: ACCENT }}>Confidence.</span>
@@ -594,7 +529,7 @@ export default function Hero() {
             <motion.p
               variants={ITEM}
               className="text-base sm:text-lg xl:text-xl leading-relaxed mb-10 max-w-xl"
-              style={{ color: "rgba(255,255,255,0.92)" }}
+              style={{ color: INK_SOFT }}
             >
               Pioneering audit governance, precision tax structuring, and compliance
               excellence for multinational groups, conglomerates, and high-growth
@@ -607,9 +542,9 @@ export default function Hero() {
                   document.querySelector("#services")?.scrollIntoView({ behavior: "smooth" });
                 }}
                 className="w-full sm:w-auto px-7 py-3.5 text-sm font-medium tracking-widest font-cinzel transition-colors"
-                style={{ backgroundColor: "#FFFFFF", color: "#0369A1" }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#E0F2FE")}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#FFFFFF")}
+                style={{ backgroundColor: "var(--color-button)", color: "var(--color-button-text)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-button-hover)")}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-button)")}
               >
                 EXPLORE OUR SERVICES →
               </button>
@@ -618,9 +553,9 @@ export default function Hero() {
                   document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
                 }}
                 className="w-full sm:w-auto px-7 py-3.5 text-sm font-medium tracking-widest font-cinzel border transition-colors"
-                style={{ borderColor: "rgba(255,255,255,0.75)", color: "#FFFFFF" }}
+                style={{ borderColor: "var(--color-button)", color: "var(--color-button)" }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.14)";
+                  e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--color-button) 8%, transparent)";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = "transparent";
@@ -642,7 +577,7 @@ export default function Hero() {
               <div
                 key={m.label}
                 className={i === 0 ? "pe-3 sm:pe-8" : "px-3 sm:px-8 border-s"}
-                style={i === 0 ? undefined : { borderColor: "color-mix(in srgb, var(--color-line) 45%, transparent)" }}
+                style={i === 0 ? undefined : { borderColor: "color-mix(in srgb, var(--color-line) 60%, transparent)" }}
               >
                 <MetricCounter metric={m} start={started} />
               </div>
@@ -657,7 +592,7 @@ export default function Hero() {
           <div className="max-w-7xl mx-auto px-6 pb-4 sm:pb-6 lg:pb-12 flex justify-center lg:justify-end">
             <motion.div
               className="text-center lg:text-end"
-              style={{ textShadow: "0 1px 10px rgba(3,105,161,0.95), 0 0 2px rgba(3,105,161,0.8)" }}
+              style={{ textShadow: "0 1px 8px rgba(230,241,255,0.9)" }}
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -669,7 +604,7 @@ export default function Hero() {
                   UAE CORPORATE TAX &amp; REGULATORY ALIGNED
                 </p>
               </div>
-              <p className="text-[11px] sm:text-xs" style={{ color: "rgba(255,255,255,0.9)" }}>
+              <p className="text-[11px] sm:text-xs" style={{ color: "color-mix(in srgb, var(--sky-ink) 92%, transparent)" }}>
                 Committed to compliance excellence and international financial reporting standards.
               </p>
             </motion.div>

@@ -29,7 +29,7 @@ export default function Navbar() {
         className={`${scrolled ? "" : "on-sky "}sticky top-0 z-50 w-full transition-all duration-400`}
         style={{
           backgroundColor: scrolled ? "var(--color-ivory)" : "var(--color-primary-deep)",
-          borderBottom: scrolled ? "1px solid color-mix(in srgb, var(--color-line) 40%, transparent)" : "1px solid color-mix(in srgb, var(--color-line) 15%, transparent)",
+          borderBottom: "1px solid color-mix(in srgb, var(--color-line) 40%, transparent)",
           boxShadow: scrolled ? "0 2px 20px rgba(8,47,73,0.08)" : "none",
         }}
       >
@@ -40,7 +40,7 @@ export default function Navbar() {
             className="shrink-0"
             aria-label="Crest Line Finance & Tax Consultants LLC — back to top"
           >
-            <Logo variant={scrolled ? "light" : "dark"} idPrefix="nav-logo" />
+            <Logo variant="light" idPrefix="nav-logo" />
           </button>
 
           {/* Centre nav */}
@@ -51,7 +51,7 @@ export default function Navbar() {
                 onClick={() => handleNav(link.href)}
                 className="text-xs tracking-wide font-medium transition-colors hover:opacity-70 whitespace-nowrap"
                 style={{
-                  color: scrolled ? "var(--color-dark-slate)" : "rgba(247,249,252,0.85)",
+                  color: "var(--color-dark-slate)",
                   fontFamily: "var(--font-inter)",
                 }}
               >
@@ -65,7 +65,7 @@ export default function Navbar() {
             <a
               href={`tel:${COMPANY.phone.replace(/\s/g, "")}`}
               className="flex items-center gap-1.5 text-xs"
-              style={{ color: scrolled ? "var(--color-muted-grey)" : "rgba(247,249,252,0.90)" }}
+              style={{ color: "var(--color-muted-grey)" }}
             >
               <Phone size={12} />
               {COMPANY.phone}
@@ -74,7 +74,7 @@ export default function Navbar() {
               className="text-xs font-medium border px-2 py-1 rounded-sm cursor-pointer"
               style={{
                 borderColor: "var(--color-accent)",
-                color: scrolled ? "var(--color-muted-grey)" : "rgba(247,249,252,0.92)",
+                color: "var(--color-muted-grey)",
               }}
             >
               EN
@@ -102,7 +102,7 @@ export default function Navbar() {
             className="lg:hidden p-2"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
-            style={{ color: scrolled ? "var(--color-sky-blue)" : "var(--color-ivory)" }}
+            style={{ color: "var(--color-sky-blue)" }}
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
