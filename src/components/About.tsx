@@ -12,9 +12,9 @@ const PILLARS = [
 
 const STATS = [
   { value: "10+", label: "Years UAE Experience" },
-  { value: "100+", label: "Enterprise Clients" },
+  { value: "250+", label: "Enterprise Clients" },
   { value: "100%", label: "Client Retention" },
-  { value: "AED 1.4B+", label: "Deals Advised" },
+  { value: "AED 2.5B+", label: "Deals Advised" },
 ];
 
 export default function About() {
