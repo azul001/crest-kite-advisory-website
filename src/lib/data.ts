@@ -9,9 +9,9 @@ export const COMPANY = {
 };
 
 export const METRICS = [
-  { value: 1.4, suffix: "B+", prefix: "AED ", label: "Deals Advised" },
+  { value: 2.5, suffix: "B+", prefix: "AED ", label: "Deals Advised" },
   { value: 100, suffix: "%", prefix: "", label: "Client Retention" },
-  { value: 100, suffix: "+", prefix: "", label: "Enterprise Clients" },
+  { value: 250, suffix: "+", prefix: "", label: "Enterprise Clients" },
 ];
 
 export const NAV_LINKS = [
