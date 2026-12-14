@@ -2,29 +2,11 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, CheckCircle } from "lucide-react";
 import { COMPANY, ADVISORY_SCOPES } from "@/lib/data";
-
-const schema = z.object({
-  fullName: z.string().min(2, "Full name is required"),
-  email: z
-    .string()
-    .email("Enter a valid corporate email")
-    .refine(
-      (v) => !["gmail.com", "yahoo.com", "hotmail.com", "outlook.com"].some((d) => v.toLowerCase().endsWith(d)),
-      "Please use a corporate email address"
-    ),
-  phone: z.string().min(7, "Phone number is required").regex(/^[+\d\s\-()]+$/, "Enter a valid phone number"),
-  entityName: z.string().min(2, "Entity name is required"),
-  scope: z.string().min(1, "Please select an advisory scope"),
-  briefing: z.string().min(10, "Please provide a brief description"),
-  consent: z.boolean().refine((v) => v, "You must acknowledge the privacy notice"),
-});
-
-type FormData = z.infer<typeof schema>;
+import { contactSchema, type ContactInput } from "@/lib/contact-schema";
 
 // Error red, deep enough to stay legible (>4.5:1) on the light-blue surface.
 const ERROR_RED = "#B91C1C";
@@ -52,16 +34,31 @@ function inputCls(err: boolean): React.CSSProperties {
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
-    resolver: zodResolver(schema),
+  const { register, handleSubmit, formState: { errors } } = useForm<ContactInput>({
+    resolver: zodResolver(contactSchema),
   });
 
-  const onSubmit = async (_data: FormData) => {
+  // Emails the request via /api/contact; the confirmation only shows once the server reports it was sent.
+  const onSubmit = async (data: ContactInput) => {
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    setSubmitted(true);
+    setSendError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setSubmitted(true);
+    } catch {
+      setSendError(
+        `We couldn't send your request just now. Please try again, or contact us directly at ${COMPANY.email} or ${COMPANY.phone}.`
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -176,7 +173,7 @@ export default function ContactForm() {
                     Schedule Priority Assessment
                   </h3>
                   <p className="text-sm" style={{ color: "color-mix(in srgb, var(--sky-ink) 85%, transparent)" }}>
-                    Please provide your corporate details and advisory requirements.
+                    Please provide your details and advisory requirements.
                   </p>
                 </div>
 
@@ -193,9 +190,9 @@ export default function ContactForm() {
                     <div>
                       <label className="block text-xs tracking-wider mb-1.5 font-cinzel"
                         style={{ color: "var(--color-accent)" }}>
-                        CORPORATE EMAIL <span style={{ color: ERROR_RED }}>*</span>
+                        EMAIL ADDRESS <span style={{ color: ERROR_RED }}>*</span>
                       </label>
-                      <input {...register("email")} type="email" placeholder="name@company.com" style={inputCls(!!errors.email)} />
+                      <input {...register("email")} type="email" placeholder="you@example.com" style={inputCls(!!errors.email)} />
                       <FieldError msg={errors.email?.message} />
                     </div>
                   </div>
@@ -263,6 +260,12 @@ export default function ContactForm() {
                     </label>
                   </div>
                   <FieldError msg={errors.consent?.message} />
+
+                  {sendError && (
+                    <p role="alert" className="text-sm leading-relaxed" style={{ color: ERROR_RED }}>
+                      {sendError}
+                    </p>
+                  )}
 
                   <button type="submit" disabled={loading}
                     className="w-full py-4 text-sm font-medium tracking-widest font-cinzel transition-all disabled:opacity-60"
