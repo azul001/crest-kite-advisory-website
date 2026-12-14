@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, MotionConfig, type Variants } from "framer-motion";
 import { METRICS } from "@/lib/data";
-// Hero banner supplied by the site owner: Emirates Towers, Dubai, on a sky that fades from light blue (left, behind the
-// copy) to deeper blue (right).
-import heroBanner from "../../public/hero/emirates-towers.jpg";
+// Hero banner supplied by the site owner: Burj Khalifa and the Downtown Dubai skyline across the water, under a flat
+// sky in the brand light blue (#D3E6FF, the same as HERO_BG) that leaves the left side free for the copy. Kept as the
+// owner's original WebP so it is only compressed once, by next/image.
+import heroBanner from "../../public/hero/burj-khalifa-skyline.webp";
 
 // Inside the hero's .on-sky scope the accent is Royal Blue (#1D4ED8), legible on the light-blue sky;
 // headings use Navy (--sky-ink) and softer text is a translucent mix of it.
@@ -19,14 +20,23 @@ const HERO_BG = "var(--color-primary)";
 
 // Below xl: the banner sits under the copy, so its top edge fades into the flat background.
 // xl and up: it is the full hero background (its light left side is made for the copy), so no fade. Narrower than
-// 1280px the towers would run under the headline, which is why the full-bleed layout waits for xl.
+// 1280px the skyline would run under the buttons, which is why the full-bleed layout waits for xl.
+// The metrics row lands on the water, which is too dark for Royal Blue figures, so from xl a wash of the banner's own
+// sky colour (#D3E6FF) rises from the bottom-left behind the metrics and fades out before the skyline's reflections.
 const HERO_CSS = `
 .hero-photo {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
 }
+.hero-wash { display: none; }
 @media (min-width: 1280px) {
   .hero-photo { -webkit-mask-image: none; mask-image: none; }
+  .hero-wash {
+    display: block;
+    background: linear-gradient(to top, rgba(211,230,255,0.9) 0, rgba(211,230,255,0.8) 130px, rgba(211,230,255,0) 240px);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 42%, transparent 66%);
+    mask-image: linear-gradient(to right, #000 0%, #000 42%, transparent 66%);
+  }
 }
 `;
 
@@ -86,15 +96,19 @@ function HeroBanner() {
     >
       <Image
         src={heroBanner}
-        alt="Emirates Towers and the Dubai skyline"
+        alt="Burj Khalifa and the Downtown Dubai skyline across the water"
         fill
         preload
         placeholder="blur"
         sizes="100vw"
+        // The default 75 visibly smears the towers' window detail; 95 is close to the original at ~180 KB full width.
+        quality={95}
         className="object-cover"
-        // Anchor right/bottom so the towers and palms stay in frame however the hero crops the banner.
-        style={{ objectPosition: "right bottom" }}
+        // Anchor right so cropping eats the empty sky on the left, never the skyline; 40% vertical keeps the Burj's
+        // spire in frame when very wide screens crop top and bottom.
+        style={{ objectPosition: "right 40%" }}
       />
+      <div className="hero-wash absolute inset-0 pointer-events-none" aria-hidden="true" />
     </motion.div>
   );
 }
