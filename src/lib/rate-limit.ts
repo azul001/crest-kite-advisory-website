@@ -1,8 +1,13 @@
-// Small in-memory sliding-window rate limiter for the contact endpoint.
+import { createHash } from "node:crypto";
+import { isLocalDevServer } from "@/lib/dev-mode";
+import { keyPrefix, type KeyValueStore } from "@/lib/kv-store";
+
+// Rate limiting for the contact endpoint and the Outlook sign-in start.
 //
-// Best-effort by design: each server instance (each Vercel Functions instance) keeps its own counters, and they reset
-// when the instance is recycled. It stops a single client from hammering the form; for a platform-level limit add a
-// Vercel WAF rate-limit rule on /api/contact (see docs/microsoft-365-email-setup.md).
+// On Vercel with Redis connected, counters live in Redis and are shared by all Function instances (checkRateLimit).
+// Otherwise a small in-memory sliding window per instance is used: best-effort, reset when the instance is recycled.
+// For a platform-level limit, a Vercel WAF rate-limit rule can be added on top (see docs/microsoft-365-email-setup.md).
+// Under `npm run dev` on your own computer there is no limit, so local testing never has to wait (see dev-mode.ts).
 
 export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
@@ -71,5 +76,45 @@ export function clientKey(request: Request, env: NodeJS.ProcessEnv = process.env
   return ip ? rateLimitKey(ip) : "unknown";
 }
 
+export type RateLimitRule = { name: string; limit: number; windowMs: number };
+
 /** 5 submissions per 10 minutes per client (IPv4 address or IPv6 /64). */
-export const contactRateLimiter = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
+export const CONTACT_RULE: RateLimitRule = { name: "contact", limit: 5, windowMs: 10 * 60 * 1000 };
+/** Starting the Outlook sign-in: 10 per 15 minutes per client. */
+export const CONNECT_RULE: RateLimitRule = { name: "connect", limit: 10, windowMs: 15 * 60 * 1000 };
+
+const fallbackLimiters = new Map<string, ReturnType<typeof createRateLimiter>>();
+function fallbackFor(rule: RateLimitRule) {
+  let limiter = fallbackLimiters.get(rule.name);
+  if (!limiter) fallbackLimiters.set(rule.name, (limiter = createRateLimiter(rule)));
+  return limiter;
+}
+
+/** Test hook: clears the per-instance counters. */
+export const resetFallbackLimiters = () => fallbackLimiters.forEach((l) => l.reset());
+
+/**
+ * Applies `rule` to `clientId`. With Redis (on Vercel) the count is shared by every instance; the IP is hashed before
+ * it is used as a key and the counter expires with its window. Without Redis, or if Redis has a hiccup, it falls back
+ * to the per-instance limiter so a storage problem never blocks visitors.
+ */
+export async function checkRateLimit(
+  rule: RateLimitRule,
+  clientId: string,
+  store: KeyValueStore | null,
+  env: NodeJS.ProcessEnv = process.env
+): Promise<RateLimitResult> {
+  // `npm run dev` on your own computer: every request shares one bucket there (see clientKey), so any limit would only
+  // make the developer wait between test submissions. Vercel and `next start` always apply the rule.
+  if (isLocalDevServer(env)) return { allowed: true };
+  if (store?.kind === "redis") {
+    try {
+      const hashed = createHash("sha256").update(clientId).digest("base64url").slice(0, 32);
+      const { count, resetMs } = await store.hit(`${keyPrefix(env)}:rl:${rule.name}:${hashed}`, rule.windowMs);
+      return count <= rule.limit ? { allowed: true } : { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil(resetMs / 1000)) };
+    } catch {
+      // fall through to the per-instance limiter
+    }
+  }
+  return fallbackFor(rule).check(clientId);
+}

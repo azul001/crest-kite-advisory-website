@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, CheckCircle } from "lucide-react";
 import { COMPANY, ADVISORY_SCOPES } from "@/lib/data";
@@ -36,6 +36,14 @@ export default function ContactForm() {
   const [loading, setLoading] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
+  // Spam protection (checked on the server): a trap field people never see, and how long the form was open before it
+  // was sent. Bots that fill every field, or post instantly, are dropped without sending anything.
+  const honeypotRef = useRef<HTMLInputElement>(null);
+  const openedAtRef = useRef<number | null>(null);
+  useEffect(() => {
+    openedAtRef.current = performance.now();
+  }, []);
+
   const { register, handleSubmit, formState: { errors } } = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),
   });
@@ -45,19 +53,29 @@ export default function ContactForm() {
     setLoading(true);
     setSendError(null);
     const contactDirect = `contact us directly at ${COMPANY.email} or ${COMPANY.phone}`;
+    const fillMs = openedAtRef.current === null ? 0 : Math.round(performance.now() - openedAtRef.current);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-        // Longer than the server's own limits (10 s token + 25 s Graph), so it only fires if the server hangs.
-        signal: AbortSignal.timeout(45_000),
+        body: JSON.stringify({ ...data, company_url: honeypotRef.current?.value ?? "", fillMs }),
+        // Longer than the server's own time limits, so it only fires if the server hangs.
+        signal: AbortSignal.timeout(60_000),
       });
       if (res.status === 429) {
         setSendError(`Too many requests from your connection. Please wait a few minutes and try again, or ${contactDirect}.`);
         return;
       }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        // `npm run dev` only: the server says why it failed (devHint), so testing isn't guesswork. Production builds
+        // never show it, and the server never sends it outside the local dev server.
+        const devHint =
+          process.env.NODE_ENV === "development"
+            ? await res.json().then((b: { devHint?: unknown }) => (typeof b?.devHint === "string" ? b.devHint : null), () => null)
+            : null;
+        setSendError(`We couldn't send your request just now. Please try again, or ${contactDirect}.${devHint ? ` [Developer note: ${devHint}]` : ""}`);
+        return;
+      }
       setSubmitted(true);
     } catch {
       setSendError(`We couldn't send your request just now. Please try again, or ${contactDirect}.`);
@@ -182,7 +200,17 @@ export default function ContactForm() {
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+                {/* handleSubmit runs at submit time (not during render), since onSubmit reads refs and the clock. */}
+                <form onSubmit={(e) => handleSubmit(onSubmit)(e)} noValidate className="space-y-5">
+                  {/* Spam trap: moved off-screen and hidden from screen readers, so only bots fill it in. It is the
+                      first child and absolutely positioned, so it doesn't change the form's spacing. */}
+                  <div aria-hidden="true"
+                    style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+                    <label htmlFor="company_url">Company website</label>
+                    <input ref={honeypotRef} id="company_url" name="company_url" type="text" tabIndex={-1}
+                      autoComplete="off" defaultValue="" />
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs tracking-wider mb-1.5 font-cinzel"

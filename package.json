@@ -10,9 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@azure/msal-node": "^7.2.4",
     "@hookform/resolvers": "^7.0.5",
-    "@microsoft/microsoft-graph-client": "^3.1.0",
     "framer-motion": "^14.12.0",
     "lucide-react": "^1.71.0",
     "next": "16.4.6",
