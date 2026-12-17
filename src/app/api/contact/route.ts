@@ -1,103 +1,96 @@
-import nodemailer from "nodemailer";
 import { contactSchema } from "@/lib/contact-schema";
+import { MailSendError, readMailConfig, sendEnquiry } from "@/lib/outlook-mail";
+import { clientKey, contactRateLimiter } from "@/lib/rate-limit";
 
-// POST /api/contact — validates a consultation request and emails it to the firm through Gmail SMTP.
+// POST /api/contact — validates a consultation request and emails it to the firm's enquiries inbox through
+// Microsoft Graph, sent as the firm's own Microsoft 365 mailbox (see src/lib/outlook-mail.ts).
 //
-// Credentials come from the environment and never reach the browser:
-//   GMAIL_USER          the Gmail account that sends the email
-//   GMAIL_APP_PASSWORD  a Google "app password" for that account (not its normal password)
-//   CONTACT_EMAIL       where requests are delivered (falls back to GMAIL_USER)
-// Locally they live in .env (git-ignored); in production they must be added in the Vercel project settings.
+// Server-side environment variables (never NEXT_PUBLIC_): MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET,
+// OUTLOOK_SENDER, CONTACT_EMAIL. Locally in .env.local; in production in the Vercel project settings.
 //
-// No `runtime` export: with cacheComponents enabled, route handlers always use the Node.js runtime, which nodemailer needs.
+// No `runtime` export: with cacheComponents enabled, route handlers always run on the Node.js runtime, which MSAL needs.
+//
+// Responses: 200 { ok: true } only after Graph accepted the message; otherwise { error, retryable } with
+// 400 (invalid input), 413 (too large), 415 (not JSON), 429 (rate limited), 500 (not configured) or 502 (send failed).
+// Logs never contain credentials, tokens or enquiry contents.
 
 const MAX_BODY_BYTES = 20_000;
 
-function mailConfig() {
-  const user = process.env.GMAIL_USER?.trim();
-  // Google displays app passwords in groups of four ("abcd efgh ..."); SMTP wants the 16 characters without spaces.
-  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
-  const to = process.env.CONTACT_EMAIL?.trim() || user;
-  return user && pass && to ? { user, pass, to } : null;
+const fail = (status: number, error: string, retryable: boolean, headers?: HeadersInit) =>
+  Response.json({ error, retryable }, { status, headers });
+
+/**
+ * Reads the body as UTF-8 text, giving up as soon as it exceeds `maxBytes`. Unlike request.text(), this also bounds
+ * chunked uploads, which carry no Content-Length.
+ */
+async function readBodyCapped(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
-const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
-
 export async function POST(request: Request) {
-  const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) {
-    return Response.json({ error: "Request too large." }, { status: 413 });
+  const limit = contactRateLimiter.check(clientKey(request));
+  if (!limit.allowed) {
+    return fail(429, "Too many requests. Please wait a few minutes and try again.", true, {
+      "Retry-After": String(limit.retryAfterSeconds),
+    });
+  }
+
+  // Requiring JSON also means a plain cross-site HTML form can't post here (browsers preflight JSON requests).
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return fail(415, "Unsupported request.", false);
+  }
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
+    return fail(413, "Request too large.", false);
+  }
+  const raw = await readBodyCapped(request, MAX_BODY_BYTES);
+  if (raw === null) {
+    return fail(413, "Request too large.", false);
   }
 
   let body: unknown;
   try {
     body = JSON.parse(raw);
   } catch {
-    return Response.json({ error: "Invalid request." }, { status: 400 });
+    return fail(400, "Invalid request.", false);
   }
 
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
-    return Response.json({ error: "Please check the form and try again." }, { status: 400 });
+    return fail(400, "Please check the form and try again.", false);
   }
 
-  const config = mailConfig();
-  if (!config) {
-    console.error("[contact] GMAIL_USER, GMAIL_APP_PASSWORD or CONTACT_EMAIL is not set; request not sent.");
-    return Response.json({ error: "Email is not configured." }, { status: 500 });
+  const mail = readMailConfig();
+  if (!mail.ok) {
+    console.error(`[contact] Email is not configured (${mail.problems.join("; ")}); enquiry not sent.`);
+    return fail(500, "We couldn't send your request just now. Please try again later.", true);
   }
-
-  const d = parsed.data;
-  const fields: [string, string][] = [
-    ["Full name", d.fullName],
-    ["Corporate email", d.email],
-    ["Phone", d.phone],
-    ["Entity", d.entityName],
-    ["Advisory scope", d.scope],
-  ];
-
-  const text = [...fields.map(([k, v]) => `${k}: ${v}`), "", "Engagement context / briefing:", d.briefing].join("\n");
-
-  // Every visitor-supplied value is HTML-escaped so a submission can't inject markup or links into the email.
-  const html = `
-<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#0F172A;max-width:640px">
-  <h2 style="font-size:18px;margin:0 0 16px">New consultation request</h2>
-  <table cellpadding="6" style="border-collapse:collapse">
-    ${fields
-      .map(
-        ([k, v]) =>
-          `<tr><td style="color:#475569;padding-right:16px;vertical-align:top">${k}</td><td>${escapeHtml(v)}</td></tr>`
-      )
-      .join("")}
-  </table>
-  <h3 style="font-size:15px;margin:20px 0 8px">Engagement context / briefing</h3>
-  <p style="white-space:pre-wrap;margin:0">${escapeHtml(d.briefing)}</p>
-  <p style="color:#475569;font-size:12px;margin-top:24px">Sent from the contact form on the Crest Line website. Reply to
-  this email to answer ${escapeHtml(d.fullName)} directly.</p>
-</div>`;
-
-  const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: { user: config.user, pass: config.pass },
-  });
 
   try {
-    await transporter.sendMail({
-      // Gmail only sends as the authenticated account, so the visitor goes in Reply-To instead of From.
-      from: { name: "Crest Line Website", address: config.user },
-      to: config.to,
-      replyTo: { name: d.fullName, address: d.email },
-      subject: `New consultation request: ${d.entityName} (${d.scope})`.replace(/[\r\n]+/g, " "),
-      text,
-      html,
-    });
+    await sendEnquiry(mail.config, parsed.data);
   } catch (err) {
-    // Log only the message: nodemailer errors carry SMTP response text, never the password.
-    console.error("[contact] Sending failed:", err instanceof Error ? err.message : err);
-    return Response.json({ error: "Could not send the request." }, { status: 502 });
+    const detail = err instanceof MailSendError ? err.message : "unexpected error";
+    console.error(`[contact] Sending failed (${detail}); enquiry not sent.`);
+    return fail(502, "We couldn't send your request just now. Please try again.", true);
   }
 
   return Response.json({ ok: true });

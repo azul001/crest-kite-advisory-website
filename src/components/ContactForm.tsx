@@ -40,22 +40,27 @@ export default function ContactForm() {
     resolver: zodResolver(contactSchema),
   });
 
-  // Emails the request via /api/contact; the confirmation only shows once the server reports it was sent.
+  // Emails the request via /api/contact; the confirmation only shows once the server reports Microsoft 365 accepted it.
   const onSubmit = async (data: ContactInput) => {
     setLoading(true);
     setSendError(null);
+    const contactDirect = `contact us directly at ${COMPANY.email} or ${COMPANY.phone}`;
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
+        // Longer than the server's own limits (10 s token + 25 s Graph), so it only fires if the server hangs.
+        signal: AbortSignal.timeout(45_000),
       });
+      if (res.status === 429) {
+        setSendError(`Too many requests from your connection. Please wait a few minutes and try again, or ${contactDirect}.`);
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setSubmitted(true);
     } catch {
-      setSendError(
-        `We couldn't send your request just now. Please try again, or contact us directly at ${COMPANY.email} or ${COMPANY.phone}.`
-      );
+      setSendError(`We couldn't send your request just now. Please try again, or ${contactDirect}.`);
     } finally {
       setLoading(false);
     }
