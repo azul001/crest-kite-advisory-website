@@ -39,8 +39,13 @@ design. It gives the app the mailbox owner's own permission to send, and nothing
 - Logs contain only error codes and Microsoft request IDs, never what the visitor typed.
 - The admin page is available only after signing in as `OUTLOOK_SENDER`. Its session is an encrypted, HttpOnly cookie
   that lasts 2 hours.
-- Spam protection: a hidden trap field, a minimum time to fill in the form, and rate limits (5 enquiries per 10 minutes
-  per visitor, shared across all servers through Redis).
+- Spam protection:
+  - A hidden trap field. If it's filled in and the form was sent too fast, it's a bot: nothing is sent. If it's filled
+    in at a normal pace (for example by a browser's autofill), the enquiry is still delivered, with the subject starting
+    `[Possible spam]`.
+  - A minimum time to fill in the form (3 seconds). Anyone faster is asked to send the form again.
+  - Rate limits, shared across all servers through Redis: 5 enquiries per 10 minutes per visitor, and at most 200 emails
+    a day from the form in total.
 
 ## What you need
 
@@ -179,7 +184,7 @@ permission list, see "If your organisation blocks user consent" below.
 2. Make sure `http://localhost:3000/api/admin/outlook/callback` is registered (step 2).
 3. Open http://localhost:3000/admin/outlook and connect Outlook. A local connection sends **real** email.
 
-To make testing quicker, `npm run dev` drops the rate limit and the minimum fill time. When a send fails, the form adds
+To make testing quicker, `npm run dev` drops the rate limits and the minimum fill time. When a send fails, the form adds
 a *Developer note* explaining why. Vercel deployments and `next start` keep every protection and never show the note.
 
 Mock tests (no network, no email): `npm test`.
@@ -230,6 +235,8 @@ Look in Vercel → the deployment → **Logs** for lines starting `[contact]` or
 | `Sending failed (graph: status=403 …)` | Microsoft refused this mailbox (for example a mailbox without an Exchange Online licence) | Check the account has a mailbox; quote the `requestId` to Microsoft support |
 | `Sending failed (graph: status=429 …)` | Microsoft throttling | Wait; it clears on its own |
 | `Dropped a likely automated submission (…)` | The spam checks caught a bot | Nothing to do |
+| `Submission came faster than a person can type (…)` | Sent within 3 seconds; the visitor was asked to send it again | Nothing to do |
+| `Daily sending cap reached (200 enquiries in 24 hours)` | Unusually many enquiries today, probably a spam run. Visitors see "try again" until the 24-hour window ends | Check the mailbox for spam; the limit is `CONTACT_DAILY_RULE` in `src/lib/rate-limit.ts` |
 | Admin page: *Microsoft rejected the app's settings* | Redirect URI not registered, wrong client ID or secret | Steps 1, 2 and 5 |
 | Microsoft's page: `AADSTS50011` (redirect URI mismatch) | The admin page was opened on an address that isn't registered | Use the address in step 7, or register it (step 2) |
 | Microsoft's page: **Need admin approval** | The organisation blocks user consent | See below |

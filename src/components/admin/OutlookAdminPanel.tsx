@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { CheckCircle, AlertTriangle, Mail } from "lucide-react";
 
 // Client side of /admin/outlook. Talks only to /api/admin/outlook/*; never sees a token.
@@ -46,10 +46,15 @@ const formatTime = (iso: string | null) =>
 
 const ink = (pct: number) => `color-mix(in srgb, var(--sky-ink) ${pct}%, transparent)`;
 
-// The sign-in outcome arrives as ?result=… on this static page. Read it from the browser's URL without a hydration
-// mismatch (the server snapshot is null).
+// The sign-in outcome arrives as ?result=… on this static page. It is read from the browser's URL without a hydration
+// mismatch (the server snapshot is null) and kept for this page load, because the panel then removes it from the
+// address bar: a reload, bookmark or Back visit must not show an outcome that is no longer true.
+let resultOnArrival: string | null | undefined;
 const noSubscription = () => () => {};
-const readResultParam = () => new URLSearchParams(window.location.search).get("result");
+const readResultParam = () => {
+  if (resultOnArrival === undefined) resultOnArrival = new URLSearchParams(window.location.search).get("result");
+  return resultOnArrival;
+};
 const noResultOnServer = () => null;
 
 async function fetchStatus(): Promise<Status | null> {
@@ -133,10 +138,17 @@ function RedirectUriHelp({ redirectUri }: { redirectUri: string }) {
   );
 }
 
-function Notice({ ok, children }: { ok: boolean; children: React.ReactNode }) {
+/**
+ * A message box. With `takeFocus`, it is the result of something the admin just did: it receives focus when it appears,
+ * so screen readers read it and keyboard focus isn't lost when the pressed button disappears (e.g. after Disconnect).
+ * Give it a new `key` per result so each one appears (and takes focus) afresh.
+ */
+function Notice({ ok, children, takeFocus = false }: { ok: boolean; children: React.ReactNode; takeFocus?: boolean }) {
   const Icon = ok ? CheckCircle : AlertTriangle;
+  const focusOnMount = useCallback((el: HTMLDivElement | null) => el?.focus(), []);
   return (
-    <div role={ok ? "status" : "alert"} className="flex gap-3 p-4 text-sm leading-relaxed"
+    <div ref={takeFocus ? focusOnMount : undefined} tabIndex={takeFocus ? -1 : undefined}
+      role={takeFocus ? undefined : ok ? "status" : "alert"} className="flex gap-3 p-4 text-sm leading-relaxed outline-none"
       style={{ backgroundColor: ok ? "rgba(255,255,255,0.75)" : "#FEF2F2", border: `1px solid ${ok ? ink(20) : "#FCA5A5"}`, color: ok ? "var(--sky-ink)" : "#991B1B" }}>
       <Icon size={18} className="shrink-0 mt-0.5" />
       <div>{children}</div>
@@ -158,6 +170,12 @@ export default function OutlookAdminPanel() {
   // Bumped after every action to re-read the status.
   const [reloadKey, setReloadKey] = useState(0);
   const reload = () => setReloadKey((k) => k + 1);
+
+  // Remove ?result= from the address bar once it has been read (see readResultParam). Next.js supports
+  // history.replaceState and keeps its router in sync.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("result")) window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -202,6 +220,7 @@ export default function OutlookAdminPanel() {
     }
     setBusy("disconnect");
     setConfirmDisconnect(false);
+    setActionNotice(null);
     try {
       const { ok } = await post("/api/admin/outlook/disconnect");
       setActionNotice(ok
@@ -241,8 +260,8 @@ export default function OutlookAdminPanel() {
 
         <div className="p-8 rounded-sm space-y-6"
           style={{ backgroundColor: "rgba(255,255,255,0.35)", border: "1px solid color-mix(in srgb, var(--color-line) 45%, transparent)", backdropFilter: "blur(8px)" }}>
-          {resultMessage && <Notice ok={resultMessage.ok}>{resultMessage.text}</Notice>}
-          {actionNotice && <Notice ok={actionNotice.ok}>{actionNotice.text}</Notice>}
+          {resultMessage && <Notice key={`result-${result}`} ok={resultMessage.ok} takeFocus>{resultMessage.text}</Notice>}
+          {actionNotice && <Notice key={`action-${actionNotice.text}`} ok={actionNotice.ok} takeFocus>{actionNotice.text}</Notice>}
 
           {loadError && <Notice ok={false}>Couldn&apos;t load the status. Refresh the page to try again.</Notice>}
           {!status && !loadError && <p className="text-sm" style={{ color: ink(70) }}>Loading…</p>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Menu, X, Phone } from "lucide-react";
 import { NAV_LINKS, COMPANY } from "@/lib/data";
 import Logo from "@/components/Logo";
@@ -8,6 +9,7 @@ import Logo from "@/components/Logo";
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -20,6 +22,8 @@ export default function Navbar() {
     if (href.startsWith("#")) {
       const el = document.querySelector(href);
       if (el) el.scrollIntoView({ behavior: "smooth" });
+      // On pages without that section (e.g. /admin/outlook), go to it on the home page instead of doing nothing.
+      else router.push(`/${href}`);
     }
   };
 

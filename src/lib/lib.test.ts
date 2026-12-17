@@ -2,11 +2,12 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildEnquiryEmail, buildTestEmail, escapeHtml, subjectText } from "@/lib/enquiry-email";
+import { buildEnquiryEmail, buildTestEmail, displayName, escapeHtml, subjectText } from "@/lib/enquiry-email";
 import { createLocalStore, createRedisRestStore, StoreError, storeFromEnv } from "@/lib/kv-store";
 import { classifyTokenError, createPkcePair, grantsMailSend, readOutlookConfig } from "@/lib/outlook-oauth";
 import { open, openJson, seal, sealJson } from "@/lib/secure-box";
 import { createHash } from "node:crypto";
+import { TEST_ENV, TENANT } from "@/test/fake-microsoft";
 
 const KEY = "k".repeat(40);
 
@@ -72,6 +73,13 @@ describe("enquiry email", () => {
     expect(escapeHtml(`&<>"'`)).toBe("&amp;&lt;&gt;&quot;&#39;");
   });
 
+  it("makes a visitor's name safe to show as the Reply-To display name", () => {
+    expect(displayName("Jane Doe")).toBe("Jane Doe");
+    expect(displayName('Arun "CEO" <arun@crestlineft.com>,\r\nBcc; x\\y')).toBe("Arun CEO arun crestlineft.com Bcc x y");
+    expect(displayName("<@>")).toBe("");
+    expect(displayName("x".repeat(150))).toHaveLength(100);
+  });
+
   it("labels the admin test email clearly", () => {
     const { subject, html } = buildTestEmail("arun@crestlineft.com", new Date("2026-12-18T08:30:00Z"));
     expect(subject).toMatch(/^\[TEST\] /);
@@ -102,6 +110,17 @@ describe("local store", () => {
     expect((await s.hit("c", 1000)).count).toBe(1);
     await s.del("k");
     expect(await s.get("k")).toBeNull();
+  });
+
+  it("compare-and-set writes only while the value is unchanged", async () => {
+    const s = createLocalStore();
+    expect(await s.compareAndSet("k", "a", "b")).toBe(false); // nothing stored
+    expect(await s.get("k")).toBeNull();
+    await s.set("k", "a");
+    expect(await s.compareAndSet("k", "other", "b")).toBe(false);
+    expect(await s.get("k")).toBe("a");
+    expect(await s.compareAndSet("k", "a", "b")).toBe(true);
+    expect(await s.get("k")).toBe("b");
   });
 
   it("persists to its file (owner-only permissions) and reloads it", async () => {
@@ -146,6 +165,17 @@ describe("Redis REST store", () => {
     expect(calls[1].body).toEqual(["PEXPIRE", "rl", "60000"]);
     replies.push([{ result: 4 }, { result: 12_000 }]);
     expect(await s.hit("rl", 60_000)).toEqual({ count: 4, resetMs: 12_000 });
+  });
+
+  it("compare-and-sets with one atomic EVAL script", async () => {
+    const s = createRedisRestStore("https://example.upstash.io", "tok", fetchImpl);
+    replies.push({ result: 1 }, { result: 0 });
+    expect(await s.compareAndSet("conn", "old", "new")).toBe(true);
+    expect(await s.compareAndSet("conn", "old", "new")).toBe(false);
+    const [script, ...rest] = (calls[0].body as string[]).slice(1);
+    expect(calls[0].body).toEqual(["EVAL", script, "1", "conn", "old", "new"]);
+    expect(rest).toEqual(["1", "conn", "old", "new"]);
+    expect(script).toBe("if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('SET', KEYS[1], ARGV[2]) return 1 end return 0");
   });
 
   it("raises StoreError without leaking the URL or token", async () => {
@@ -203,5 +233,14 @@ describe("OAuth helpers", () => {
     expect(problems).toContain("MS_TENANT_ID must be the tenant ID");
     expect(problems).toContain("OUTLOOK_TOKEN_ENCRYPTION_KEY must be at least 32 characters");
     expect(problems).not.toContain("short-secret");
+  });
+
+  it("requires MS_TENANT_ID to be the tenant GUID, not a domain name", () => {
+    const withTenant = (id: string) => readOutlookConfig({ ...TEST_ENV, MS_TENANT_ID: id } as unknown as NodeJS.ProcessEnv);
+    const domain = withTenant("crestlineft.onmicrosoft.com");
+    expect(domain.ok).toBe(false);
+    expect((domain as { problems: string[] }).problems).toEqual(["MS_TENANT_ID must be the Directory (tenant) ID, a GUID (not a domain name)"]);
+    expect(withTenant(TENANT.toUpperCase()).ok).toBe(true);
+    expect(withTenant(` ${TENANT} `).ok).toBe(true);
   });
 });

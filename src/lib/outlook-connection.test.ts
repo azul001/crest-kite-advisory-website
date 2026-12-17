@@ -5,6 +5,7 @@ import {
   OutlookUnavailableError,
   connectionKey,
   connectionStatus,
+  deleteConnection,
   getAccessToken,
   loadConnection,
   saveNewConnection,
@@ -22,9 +23,11 @@ let store: KeyValueStore;
 let now: number;
 let deps: OutlookDeps;
 
+const ME = { id: USER_OID, userPrincipalName: "Arun@CrestLineFT.com", mail: "arun@crestlineft.com", displayName: "Arun" };
+
 async function connect() {
   const tokens = { accessToken: "access-0", refreshToken: "refresh-0", idToken: null, expiresAt: now + 3600_000, scope: "Mail.Send" };
-  await saveNewConnection(deps, tokens, { id: USER_OID, userPrincipalName: "Arun@CrestLineFT.com", mail: "arun@crestlineft.com", displayName: "Arun" }, TENANT);
+  await saveNewConnection(deps, tokens, ME, TENANT);
 }
 
 beforeEach(() => {
@@ -158,6 +161,77 @@ describe("access tokens", () => {
     expect(tokenRequests(fake)).toHaveLength(1);
     // It didn't delete someone else's lock.
     expect(await store.get("crestline:production:outlook:refresh-lock")).toBe("stuck");
+  });
+});
+
+describe("a token refresh racing with Disconnect or Connect", () => {
+  /** Holds Microsoft's answer to the token request until the test releases it, so the admin can act mid-refresh. */
+  function holdTokenEndpoint() {
+    let release!: (answer: Response) => void;
+    const answer = new Promise<Response>((resolve) => (release = resolve));
+    let reached!: () => void;
+    const waiting = new Promise<void>((resolve) => (reached = resolve));
+    deps.fetchImpl = (async (input: RequestInfo | URL) => {
+      if (String(input).endsWith("/oauth2/v2.0/token")) {
+        reached();
+        return answer;
+      }
+      throw new Error(`unexpected request in test: ${String(input)}`);
+    }) as typeof fetch;
+    return { release, waiting };
+  }
+  const refreshed = () => Response.json({ access_token: "a1", refresh_token: "r1", expires_in: 3600, scope: "Mail.Send" });
+  const reconnect = () =>
+    saveNewConnection(deps, { accessToken: "NEW-at", refreshToken: "NEW-rt", idToken: null, expiresAt: now + 3600_000, scope: "Mail.Send" }, ME, TENANT);
+
+  it("never brings back a connection the admin disconnected while the refresh was in flight", async () => {
+    await connect();
+    now += 3600_000 - 60_000;
+    const held = holdTokenEndpoint();
+    const pending = getAccessToken(deps).catch((e) => e);
+    await held.waiting;
+    await deleteConnection(deps); // what the Disconnect route does
+    held.release(refreshed());
+    expect(await pending).toMatchObject({ reason: "not_connected" });
+    expect(await loadConnection(deps)).toEqual({ state: "none" });
+    expect(await store.get("crestline:production:outlook:refresh-lock")).toBeNull();
+  });
+
+  it("keeps a reconnect made while a refresh that Microsoft then rejected was in flight", async () => {
+    await connect();
+    now += 3600_000 - 60_000;
+    const held = holdTokenEndpoint();
+    const pending = getAccessToken(deps);
+    await held.waiting;
+    await reconnect(); // what the callback does after a new sign-in
+    held.release(Response.json({ error: "invalid_grant", error_codes: [50173] }, { status: 400 }));
+    expect(await pending).toBe("NEW-at");
+    expect(await loadConnection(deps)).toMatchObject({ state: "ok", record: { status: "connected", refreshToken: "NEW-rt", accessToken: "NEW-at", problem: null } });
+  });
+
+  it("keeps a reconnect made while a successful refresh was in flight", async () => {
+    await connect();
+    now += 3600_000 - 60_000;
+    const held = holdTokenEndpoint();
+    const pending = getAccessToken(deps);
+    await held.waiting;
+    await reconnect();
+    held.release(refreshed());
+    expect(await pending).toBe("NEW-at");
+    expect(await loadConnection(deps)).toMatchObject({ state: "ok", record: { refreshToken: "NEW-rt", accessToken: "NEW-at" } });
+  });
+
+  it("asks the caller to try again if the connection changed and holds no usable token", async () => {
+    await connect();
+    now += 3600_000 - 60_000;
+    const held = holdTokenEndpoint();
+    const pending = getAccessToken(deps).catch((e) => e);
+    await held.waiting;
+    // Someone else stored a different version that is itself about to expire.
+    await saveNewConnection(deps, { accessToken: "x", refreshToken: "x-rt", idToken: null, expiresAt: now + 1000, scope: "Mail.Send" }, ME, TENANT);
+    held.release(refreshed());
+    expect(await pending).toMatchObject({ reason: "transient" });
+    expect(await loadConnection(deps)).toMatchObject({ record: { refreshToken: "x-rt" } });
   });
 });
 

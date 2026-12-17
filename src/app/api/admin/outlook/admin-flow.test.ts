@@ -281,7 +281,14 @@ describe("status, test email, disconnect, logout", () => {
 
   it("ignores a tampered session cookie or one issued for a different sender", async () => {
     const cookie = await signedInCookie();
-    const tampered = cookie.slice(0, -2) + (cookie.endsWith("A") ? "BB" : "AA");
+    // Flip one bit of the GCM tag. (Editing the last base64url characters isn't reliable: the final character carries
+    // only 2 data bits, so some edits decode to the same bytes.)
+    const eq = cookie.indexOf("=");
+    const parts = cookie.slice(eq + 1).split(".");
+    const tag = Buffer.from(parts[3], "base64url");
+    tag[0] ^= 1;
+    const tampered = `${cookie.slice(0, eq + 1)}${[parts[0], parts[1], parts[2], tag.toString("base64url")].join(".")}`;
+    expect(tampered).not.toBe(cookie);
     expect((await (await status(new Request(`${ORIGIN}/api/admin/outlook/status`, { headers: { cookie: tampered } }))).json()).signedIn).toBe(false);
     vi.stubEnv("OUTLOOK_SENDER", "website@crestlineft.com");
     expect((await (await status(new Request(`${ORIGIN}/api/admin/outlook/status`, { headers: { cookie } }))).json()).signedIn).toBe(false);

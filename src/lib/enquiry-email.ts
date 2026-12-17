@@ -23,6 +23,14 @@ export function subjectText(value: string, max = 200): string {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
+/**
+ * A visitor's name made safe to show as an email display name (Reply-To): no control characters, and none of the
+ * characters that could make it look like a different address in Outlook (< > " @ , ; \).
+ */
+export function displayName(value: string): string {
+  return subjectText(value.replace(/[<>"@,;\\]/g, " "), 100);
+}
+
 export function formatDubaiTime(date: Date): string {
   return `${new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", dateStyle: "medium", timeStyle: "short" }).format(date)} (Dubai time)`;
 }

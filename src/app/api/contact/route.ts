@@ -1,18 +1,22 @@
 import { contactSchema } from "@/lib/contact-schema";
 import { isLocalDevServer } from "@/lib/dev-mode";
-import { buildEnquiryEmail } from "@/lib/enquiry-email";
+import { buildEnquiryEmail, displayName } from "@/lib/enquiry-email";
 import { StoreError, storeFromEnv } from "@/lib/kv-store";
 import { MailSendError, OutlookUnavailableError, outlookDepsFromEnv, sendAsConnectedMailbox } from "@/lib/outlook-connection";
-import { CONTACT_RULE, checkRateLimit, clientKey } from "@/lib/rate-limit";
+import { ALL_VISITORS, CONTACT_DAILY_RULE, CONTACT_RULE, checkRateLimit, clientKey } from "@/lib/rate-limit";
 
 // POST /api/contact: validates a consultation request and emails it to CONTACT_EMAIL through Microsoft Graph
 // (POST /me/sendMail), sent as the Outlook mailbox the admin connected on /admin/outlook (delegated OAuth; visitors
 // never sign in). Reply-To is the visitor's validated address; they are never the sender.
 //
-// Order: rate limit → JSON/size checks → spam checks → validation → send. 200 { ok: true } only after Graph accepted
-// the message (202). Otherwise { error, retryable } with 400 (invalid input), 413 (too large), 415 (not JSON),
-// 429 (rate limited), 500 (not configured), 502 (Graph refused or failed) or 503 (Outlook not connected / storage down).
-// Likely spam gets a normal-looking 200 so bots learn nothing, but nothing is sent.
+// Order: JSON check → per-visitor rate limit → size checks → spam checks → validation → daily cap → send.
+// 200 { ok: true } only after Graph accepted the message (202). Otherwise { error, retryable } with 400 (invalid
+// input, or sent too fast: please resend), 413 (too large), 415 (not JSON), 429 (rate limited), 500 (not configured),
+// 502 (Graph refused or failed) or 503 (Outlook not connected, storage down or daily cap reached).
+//
+// Spam (spamVerdict): only strong bot signals get a silent, normal-looking 200 with nothing sent. A person must never
+// see "Inquiry Received" for an enquiry that was thrown away, so weaker signals either ask them to resend or deliver
+// the enquiry marked "[Possible spam]".
 //
 // Logs never contain credentials, tokens or what the visitor typed. No `runtime` export: with cacheComponents
 // enabled, route handlers run on the Node.js runtime, which node:crypto needs.
@@ -68,17 +72,36 @@ async function readBodyCapped(request: Request, maxBytes: number): Promise<strin
   return new TextDecoder().decode(bytes);
 }
 
-/** Why a submission looks automated, or null. Uses the form's hidden trap field and its fill time. */
-function spamReason(body: unknown): string | null {
+/** The form's hidden trap field. Its name and label mean nothing to browser autofill (see ContactForm). */
+const TRAP_FIELD = "cl_ref";
+
+type SpamVerdict =
+  | { action: "drop"; reason: string } // strong bot signal: fake success, send nothing
+  | { action: "resend"; reason: string } // too fast for a person (e.g. a restored form): ask them to send again
+  | { action: "flag"; reason: string } // trap filled at a human pace (maybe autofill): deliver, marked
+  | null;
+
+/** Judges the form's spam signals: the hidden trap field and the fill time the browser measured. */
+function spamVerdict(body: unknown): SpamVerdict {
   if (typeof body !== "object" || body === null) return null; // validation rejects it anyway
-  const { company_url: trap, fillMs } = body as Record<string, unknown>;
-  if (trap !== undefined && (typeof trap !== "string" || trap.trim() !== "")) return "trap field filled";
-  if (typeof fillMs !== "number" || !Number.isFinite(fillMs)) return "no fill time";
-  if (fillMs < MIN_FILL_MS && !isLocalDevServer()) return "sent too quickly"; // no waiting when testing locally
+  const { [TRAP_FIELD]: trap, fillMs } = body as Record<string, unknown>;
+  const trapFilled = trap !== undefined && (typeof trap !== "string" || trap.trim() !== "");
+  // The site's form always sends fillMs; only scripts posting straight to this endpoint leave it out.
+  if (typeof fillMs !== "number" || !Number.isFinite(fillMs)) return { action: "drop", reason: "no fill time" };
+  const tooFast = fillMs < MIN_FILL_MS && !isLocalDevServer(); // no waiting when testing locally
+  if (trapFilled && tooFast) return { action: "drop", reason: "trap field filled and sent too quickly" };
+  if (tooFast) return { action: "resend", reason: "sent too quickly" };
+  if (trapFilled) return { action: "flag", reason: "trap field filled" };
   return null;
 }
 
 export async function POST(request: Request) {
+  // Requiring JSON also means a plain cross-site HTML form can't post here (browsers preflight JSON requests). It is
+  // checked before the rate limit, so other websites can't use up a visitor's allowance with simple cross-site posts.
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return fail(415, "Unsupported request.", false);
+  }
+
   const storage = storeFromEnv();
   const limit = await checkRateLimit(CONTACT_RULE, clientKey(request), storage.ok ? storage.store : null);
   if (!limit.allowed) {
@@ -87,10 +110,6 @@ export async function POST(request: Request) {
     });
   }
 
-  // Requiring JSON also means a plain cross-site HTML form can't post here (browsers preflight JSON requests).
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
-    return fail(415, "Unsupported request.", false);
-  }
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
     return fail(413, "Request too large.", false);
   }
@@ -106,10 +125,14 @@ export async function POST(request: Request) {
     return fail(400, "Invalid request.", false);
   }
 
-  const spam = spamReason(body);
-  if (spam) {
-    console.warn(`[contact] Dropped a likely automated submission (${spam}); nothing sent.`);
+  const spam = spamVerdict(body);
+  if (spam?.action === "drop") {
+    console.warn(`[contact] Dropped a likely automated submission (${spam.reason}); nothing sent.`);
     return Response.json({ ok: true });
+  }
+  if (spam?.action === "resend") {
+    console.warn(`[contact] Submission came faster than a person can type (${spam.reason}); asked to resend, nothing sent.`);
+    return fail(400, "Please wait a moment and send the form again.", true, { devHint: "The form was sent less than 3 seconds after it opened." });
   }
 
   const parsed = contactSchema.safeParse(body);
@@ -125,14 +148,27 @@ export async function POST(request: Request) {
     });
   }
 
-  const { config } = outlook.deps;
-  const { subject, html } = buildEnquiryEmail(parsed.data, new Date());
+  const { config, store } = outlook.deps;
+  // Counted only for enquiries about to be sent, so spam that was dropped and invalid input don't use it up.
+  const daily = await checkRateLimit(CONTACT_DAILY_RULE, ALL_VISITORS, store);
+  if (!daily.allowed) {
+    console.error(`[contact] Daily sending cap reached (${CONTACT_DAILY_RULE.limit} enquiries in 24 hours); enquiry not sent.`);
+    return fail(503, RETRY_LATER, true, { devHint: "The daily sending cap was reached." });
+  }
+
+  const email = buildEnquiryEmail(parsed.data, new Date());
+  let subject = email.subject;
+  if (spam?.action === "flag") {
+    console.warn(`[contact] The hidden trap field was filled at a human pace (maybe browser autofill); sending it marked "[Possible spam]".`);
+    subject = `[Possible spam] ${subject}`;
+  }
+  const replyName = displayName(parsed.data.fullName);
   try {
     await sendAsConnectedMailbox(outlook.deps, {
       subject,
-      body: { contentType: "HTML", content: html },
+      body: { contentType: "HTML", content: email.html },
       toRecipients: [{ emailAddress: { address: config.recipient } }],
-      replyTo: [{ emailAddress: { address: parsed.data.email, name: parsed.data.fullName } }],
+      replyTo: [{ emailAddress: { address: parsed.data.email, ...(replyName ? { name: replyName } : {}) } }],
     });
   } catch (err) {
     if (err instanceof OutlookUnavailableError) {

@@ -82,6 +82,13 @@ export type RateLimitRule = { name: string; limit: number; windowMs: number };
 export const CONTACT_RULE: RateLimitRule = { name: "contact", limit: 5, windowMs: 10 * 60 * 1000 };
 /** Starting the Outlook sign-in: 10 per 15 minutes per client. */
 export const CONNECT_RULE: RateLimitRule = { name: "connect", limit: 10, windowMs: 15 * 60 * 1000 };
+/**
+ * Enquiries actually sent, across ALL visitors: at most 200 per 24 hours (normal traffic is a handful a day). Stops a
+ * spread-out flood from filling the mailbox or pushing it into Exchange Online's sending limits.
+ */
+export const CONTACT_DAILY_RULE: RateLimitRule = { name: "contact-daily", limit: 200, windowMs: 24 * 60 * 60 * 1000 };
+/** The single bucket CONTACT_DAILY_RULE counts in. */
+export const ALL_VISITORS = "all-visitors";
 
 const fallbackLimiters = new Map<string, ReturnType<typeof createRateLimiter>>();
 function fallbackFor(rule: RateLimitRule) {

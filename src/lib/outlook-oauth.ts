@@ -18,6 +18,7 @@ export const OAUTH_SCOPES = [
 ] as const;
 export const TOKEN_TIMEOUT_MS = 10_000;
 const NON_TENANT_AUTHORITIES = new Set(["common", "organizations", "consumers"]);
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type OutlookConfig = {
   tenantId: string;
@@ -48,6 +49,8 @@ export function readOutlookConfig(
   const problems: string[] = [];
   if (!tenantId) problems.push("MS_TENANT_ID is missing");
   else if (NON_TENANT_AUTHORITIES.has(tenantId.toLowerCase())) problems.push("MS_TENANT_ID must be the tenant ID, not a multi-tenant alias");
+  // A domain name would work for the sign-in URL, but tokens carry the tenant GUID (tid), which the callback compares.
+  else if (!GUID.test(tenantId)) problems.push("MS_TENANT_ID must be the Directory (tenant) ID, a GUID (not a domain name)");
   if (!clientId) problems.push("MS_CLIENT_ID is missing");
   if (!clientSecret) problems.push("MS_CLIENT_SECRET is missing");
   if (!sender) problems.push("OUTLOOK_SENDER is missing");

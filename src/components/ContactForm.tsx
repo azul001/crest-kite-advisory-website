@@ -37,7 +37,8 @@ export default function ContactForm() {
   const [sendError, setSendError] = useState<string | null>(null);
 
   // Spam protection (checked on the server): a trap field people never see, and how long the form was open before it
-  // was sent. Bots that fill every field, or post instantly, are dropped without sending anything.
+  // was sent. Only clear bots are dropped (trap filled AND sent instantly, or posting without this form); anything less
+  // certain is delivered marked "[Possible spam]" or asked to send again, so a real enquiry is never silently lost.
   const honeypotRef = useRef<HTMLInputElement>(null);
   const openedAtRef = useRef<number | null>(null);
   useEffect(() => {
@@ -58,9 +59,10 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, company_url: honeypotRef.current?.value ?? "", fillMs }),
-        // Longer than the server's own time limits, so it only fires if the server hangs.
-        signal: AbortSignal.timeout(60_000),
+        body: JSON.stringify({ ...data, cl_ref: honeypotRef.current?.value ?? "", fillMs }),
+        // Well above the server's worst case (about 60 s: every Microsoft call at its own time limit plus one token
+        // retry), so it only fires if the server hangs, never while an enquiry may still be going out.
+        signal: AbortSignal.timeout(90_000),
       });
       if (res.status === 429) {
         setSendError(`Too many requests from your connection. Please wait a few minutes and try again, or ${contactDirect}.`);
@@ -203,12 +205,16 @@ export default function ContactForm() {
                 {/* handleSubmit runs at submit time (not during render), since onSubmit reads refs and the clock. */}
                 <form onSubmit={(e) => handleSubmit(onSubmit)(e)} noValidate className="space-y-5">
                   {/* Spam trap: moved off-screen and hidden from screen readers, so only bots fill it in. It is the
-                      first child and absolutely positioned, so it doesn't change the form's spacing. */}
+                      first child and absolutely positioned, so it doesn't change the form's spacing. Its name and
+                      label mean nothing to browser autofill (no company/url/website/name words), its autocomplete
+                      token is one Chrome doesn't recognise (so Chrome won't fill it; "off" is ignored), and the
+                      data-* attributes tell password managers to skip it. */}
                   <div aria-hidden="true"
                     style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
-                    <label htmlFor="company_url">Company website</label>
-                    <input ref={honeypotRef} id="company_url" name="company_url" type="text" tabIndex={-1}
-                      autoComplete="off" defaultValue="" />
+                    <label htmlFor="cl_ref">Reference</label>
+                    <input ref={honeypotRef} id="cl_ref" name="cl_ref" type="text" tabIndex={-1}
+                      autoComplete="cl-trap-ignore" data-1p-ignore="true" data-lpignore="true" data-bwignore="true"
+                      data-form-type="other" defaultValue="" />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

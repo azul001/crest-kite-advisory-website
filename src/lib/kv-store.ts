@@ -20,7 +20,15 @@ export interface KeyValueStore {
   del(key: string): Promise<void>;
   /** Fixed-window counter: increments `key`, giving it a `windowMs` expiry when it starts, and reports the time left. */
   hit(key: string, windowMs: number): Promise<{ count: number; resetMs: number }>;
+  /**
+   * Atomically replaces `key`'s value with `next` (no expiry) only if it is still exactly `expected`. Returns false,
+   * writing nothing, if the key was changed or deleted in the meantime.
+   */
+  compareAndSet(key: string, expected: string, next: string): Promise<boolean>;
 }
+
+/** Redis compare-and-set as one atomic script: SET only while the value is unchanged. */
+const COMPARE_AND_SET_SCRIPT = "if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('SET', KEYS[1], ARGV[2]) return 1 end return 0";
 
 export class StoreError extends Error {
   constructor(detail: string) {
@@ -95,6 +103,9 @@ export function createRedisRestStore(url: string, token: string, fetchImpl: type
       }
       return { count: Number(count), resetMs };
     },
+    async compareAndSet(key, expected, next) {
+      return Number(await command(["EVAL", COMPARE_AND_SET_SCRIPT, "1", key, expected, next])) === 1;
+    },
   };
 }
 
@@ -166,6 +177,14 @@ export function createLocalStore(filePath?: string, now: () => number = Date.now
         map.set(key, entry);
         await persist(map);
         return { count: Number(entry.v), resetMs: Math.max(0, (entry.exp ?? now()) - now()) };
+      }),
+    compareAndSet: (key, expected, next) =>
+      exclusive(async () => {
+        const map = await load();
+        if (live(map, key)?.v !== expected) return false;
+        map.set(key, { v: next });
+        await persist(map);
+        return true;
       }),
   };
 }

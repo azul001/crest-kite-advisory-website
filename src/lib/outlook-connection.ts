@@ -93,17 +93,33 @@ export class MailSendError extends Error {
   }
 }
 
-type Loaded = { state: "none" } | { state: "unreadable" } | { state: "ok"; record: ConnectionRecord };
+/** `sealed` is the stored ciphertext; every write re-encrypts with a fresh IV, so it identifies this exact version. */
+type Loaded = { state: "none" } | { state: "unreadable" } | { state: "ok"; record: ConnectionRecord; sealed: string };
 
 export async function loadConnection(deps: OutlookDeps): Promise<Loaded> {
   const sealed = await deps.store.get(connectionKey(deps.env));
   if (!sealed) return { state: "none" };
   const record = openJson<ConnectionRecord>(sealed, deps.config.encryptionKey, PURPOSE);
-  return record?.v === 1 ? { state: "ok", record } : { state: "unreadable" };
+  return record?.v === 1 ? { state: "ok", record, sealed } : { state: "unreadable" };
 }
 
 async function saveConnection(deps: OutlookDeps, record: ConnectionRecord): Promise<void> {
   await deps.store.set(connectionKey(deps.env), sealJson(record, deps.config.encryptionKey, PURPOSE));
+}
+
+/**
+ * Writes `record` only if the stored connection is still exactly the version read before a token refresh. A
+ * Disconnect or a fresh Connect that happened while the refresh was in flight therefore wins: it is never undone.
+ */
+function saveIfUnchanged(deps: OutlookDeps, before: string, record: ConnectionRecord): Promise<boolean> {
+  return deps.store.compareAndSet(connectionKey(deps.env), before, sealJson(record, deps.config.encryptionKey, PURPOSE));
+}
+
+/** The stored connection changed during a refresh (disconnected or reconnected): go by what is stored now. */
+async function tokenAfterConcurrentChange(deps: OutlookDeps): Promise<string> {
+  const now = usableRecord(deps, await loadConnection(deps)); // throws not_connected etc. if it was disconnected
+  if (freshEnough(deps, now)) return now.accessToken!;
+  throw new OutlookUnavailableError("transient", "the Outlook connection changed during a token refresh; try again");
 }
 
 export async function deleteConnection(deps: OutlookDeps): Promise<void> {
@@ -180,15 +196,20 @@ export async function getAccessToken(deps: OutlookDeps, opts: { forceRefresh?: b
 
   try {
     // Re-read under the lock: the refresh token may have been rotated since the first read.
-    const current = usableRecord(deps, await loadConnection(deps));
+    const loaded = await loadConnection(deps);
+    const current = usableRecord(deps, loaded);
+    const before = loaded.state === "ok" ? loaded.sealed : "";
     if (current.refreshedAt !== initial.refreshedAt && freshEnough(deps, current)) return current.accessToken!;
 
+    // Every write below is conditional (saveIfUnchanged): if the admin disconnected or reconnected while Microsoft was
+    // answering, this refresh's result is discarded rather than written over theirs.
+    const dead = { status: "reconnect_required" as const, refreshToken: null, accessToken: null, accessTokenExpiresAt: 0 };
     let tokens: TokenSet;
     try {
       tokens = await redeemRefreshToken(deps.config, current.refreshToken!, deps.fetchImpl, deps.now);
     } catch (err) {
       if (err instanceof OAuthError && err.kind === "reconnect") {
-        await saveConnection(deps, { ...current, status: "reconnect_required", refreshToken: null, accessToken: null, accessTokenExpiresAt: 0, problem: err.code });
+        if (!(await saveIfUnchanged(deps, before, { ...current, ...dead, problem: err.code }))) return tokenAfterConcurrentChange(deps);
         throw new OutlookUnavailableError("reconnect_required", `token refresh rejected: ${err.message}`);
       }
       if (err instanceof OAuthError) throw new OutlookUnavailableError(err.kind === "config" ? "config" : "transient", `token refresh failed: ${err.message}`);
@@ -198,7 +219,7 @@ export async function getAccessToken(deps: OutlookDeps, opts: { forceRefresh?: b
     // The refreshed ID token must still belong to the connected user.
     const claims = readIdTokenClaims(tokens.idToken);
     if (claims?.oid && claims.oid !== current.account.oid) {
-      await saveConnection(deps, { ...current, status: "reconnect_required", refreshToken: null, accessToken: null, accessTokenExpiresAt: 0, problem: "account_mismatch" });
+      if (!(await saveIfUnchanged(deps, before, { ...current, ...dead, problem: "account_mismatch" }))) return tokenAfterConcurrentChange(deps);
       throw new OutlookUnavailableError("reconnect_required", "token refresh returned a different account");
     }
 
@@ -211,7 +232,7 @@ export async function getAccessToken(deps: OutlookDeps, opts: { forceRefresh?: b
       refreshedAt: new Date(deps.now()).toISOString(),
       problem: null,
     };
-    await saveConnection(deps, updated);
+    if (!(await saveIfUnchanged(deps, before, updated))) return tokenAfterConcurrentChange(deps);
     return updated.accessToken!;
   } finally {
     if (locked) {

@@ -27,7 +27,7 @@ const VALID = {
   scope: "VAT Advisory",
   briefing: "We need help registering for VAT before next quarter.",
   consent: true,
-  company_url: "",
+  cl_ref: "",
   fillMs: 8_000,
 };
 
@@ -122,6 +122,12 @@ describe("POST /api/contact: sending", () => {
     expect(html).toContain("&lt;b&gt;Jane&lt;/b&gt;");
   });
 
+  it("keeps the visitor's name from posing as another address in Reply-To", async () => {
+    await connectOutlook();
+    expect((await post({ ...VALID, fullName: 'Arun "CEO" <arun@crestlineft.com>' })).status).toBe(200);
+    expect(sendMailRequests(fake)[0].json.message.replyTo).toEqual([{ emailAddress: { address: "jane.doe@example.org", name: "Arun CEO arun crestlineft.com" } }]);
+  });
+
   it("refreshes an expired access token first and stores the rotated refresh token", async () => {
     await connectOutlook(-1);
     expect((await post(VALID)).status).toBe(200);
@@ -205,18 +211,44 @@ describe("POST /api/contact: failures never show success", () => {
 
 describe("POST /api/contact: spam protection", () => {
   it.each([
-    ["trap field filled", { company_url: "http://spam.example" }],
-    ["trap field filled", { company_url: 5 }],
-    ["sent too quickly", { fillMs: 800 }],
     ["no fill time", { fillMs: undefined }],
     ["no fill time", { fillMs: "9000" }],
-  ])("drops a submission (%s) with a normal-looking 200 and sends nothing", async (reason, patch) => {
+    ["trap field filled and sent too quickly", { cl_ref: "http://spam.example", fillMs: 800 }],
+    ["trap field filled and sent too quickly", { cl_ref: 5, fillMs: 800 }],
+  ])("drops a clear bot submission (%s) with a normal-looking 200 and sends nothing", async (reason, patch) => {
     await connectOutlook();
     const res = await post({ ...VALID, ...patch });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(fake.fetch).not.toHaveBeenCalled();
     expect(logs.join("\n")).toContain(`[contact] Dropped a likely automated submission (${reason}); nothing sent.`);
+  });
+
+  it("asks someone who sent the form too quickly to send it again, instead of pretending it arrived", async () => {
+    await connectOutlook();
+    const res = await post({ ...VALID, fillMs: 800 });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Please wait a moment and send the form again.", retryable: true });
+    expect(fake.fetch).not.toHaveBeenCalled();
+    expect(logs.join("\n")).toContain("[contact] Submission came faster than a person can type (sent too quickly); asked to resend, nothing sent.");
+  });
+
+  it("delivers an enquiry whose hidden field was filled at a human pace (e.g. by autofill), marked [Possible spam]", async () => {
+    await connectOutlook();
+    const res = await post({ ...VALID, cl_ref: "Acme Trading LLC" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    const sends = sendMailRequests(fake);
+    expect(sends).toHaveLength(1);
+    expect(sends[0].json.message.subject).toBe("[Possible spam] New consultation request: Acme Trading LLC (VAT Advisory)");
+    expect(logs.join("\n")).toContain('sending it marked "[Possible spam]"');
+    expectNoSensitiveLogs();
+  });
+
+  it("no longer treats the old field name (company_url) as the trap", async () => {
+    await connectOutlook();
+    expect((await post({ ...VALID, company_url: "Acme Trading LLC" })).status).toBe(200);
+    expect(sendMailRequests(fake)[0].json.message.subject).not.toMatch(/Possible spam/);
   });
 });
 
@@ -274,15 +306,17 @@ describe("POST /api/contact: rate limiting", () => {
     await connectOutlook();
     for (let i = 0; i < 12; i++) expect((await post({ ...VALID, fillMs: 0 })).status).toBe(200);
     expect(sendMailRequests(fake)).toHaveLength(12);
-    // The hidden trap field still works locally.
-    expect(await (await post({ ...VALID, company_url: "http://spam.example" })).json()).toEqual({ ok: true });
-    expect(sendMailRequests(fake)).toHaveLength(12);
+    // The hidden trap field still works locally: with no minimum time to fail, the enquiry arrives marked.
+    expect((await post({ ...VALID, cl_ref: "http://spam.example", fillMs: 0 })).status).toBe(200);
+    expect(sendMailRequests(fake)[12].json.message.subject).toMatch(/^\[Possible spam\] /);
   });
 
   it("keeps the minimum fill time outside the local dev server", async () => {
     vi.stubEnv("NODE_ENV", "production");
     await connectOutlook();
-    expect(await (await post({ ...VALID, fillMs: 0 })).json()).toEqual({ ok: true });
+    const res = await post({ ...VALID, fillMs: 0 });
+    expect(res.status).toBe(400);
+    expect((await res.json()).retryable).toBe(true);
     expect(sendMailRequests(fake)).toHaveLength(0);
     expect(logs.join("\n")).toContain("sent too quickly");
   });
@@ -303,5 +337,28 @@ describe("POST /api/contact: rate limiting", () => {
     for (let i = 0; i < 5; i++) expect((await from("203.0.113.7")).status).toBe(200);
     expect((await from("203.0.113.7")).status).toBe(429);
     expect((await from("198.51.100.2")).status).toBe(200);
+  });
+
+  it("refuses non-JSON before counting, so cross-site form posts can't use up a visitor's allowance", async () => {
+    vi.stubEnv("VERCEL", "1");
+    await connectOutlook();
+    const headers = { "x-real-ip": "203.0.113.20" };
+    for (let i = 0; i < 8; i++) {
+      expect((await post(null, { raw: "fullName=x", headers: { ...headers, "content-type": "application/x-www-form-urlencoded" } })).status).toBe(415);
+    }
+    expect((await post(VALID, { headers })).status).toBe(200);
+  });
+
+  it("stops sending after 200 enquiries in 24 hours across all visitors; rejected input doesn't count", async () => {
+    vi.stubEnv("VERCEL", "1");
+    await connectOutlook();
+    const ip = (block: number, i: number) => `198.51.${block}.${Math.floor(i / 5) + 1}`; // 5 per address: under the per-visitor limit
+    for (let i = 0; i < 250; i++) expect((await post({ ...VALID, email: "nope" }, { headers: { "x-real-ip": ip(10, i) } })).status).toBe(400);
+    for (let i = 0; i < 200; i++) expect((await post(VALID, { headers: { "x-real-ip": ip(20, i) } })).status).toBe(200);
+    const res = await post(VALID, { headers: { "x-real-ip": "192.0.2.1" } });
+    expect(res.status).toBe(503);
+    expect((await res.json()).retryable).toBe(true);
+    expect(sendMailRequests(fake)).toHaveLength(200);
+    expect(logs.join("\n")).toContain("[contact] Daily sending cap reached (200 enquiries in 24 hours); enquiry not sent.");
   });
 });
